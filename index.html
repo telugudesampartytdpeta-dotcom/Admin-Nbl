@@ -116,6 +116,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      position: relative;
     }
     .filter-bar select, .filter-bar input {
       padding: 8px 10px;
@@ -124,6 +125,75 @@
       font-size: 13px;
       background: #fff;
     }
+
+    /* Multi-select Cluster Dropdown */
+    .cl-ms-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .cl-ms-btn {
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 175px;
+      text-align: left;
+      display: inline-flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cl-ms-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 225px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+      z-index: 200;
+      padding: 6px;
+    }
+    .cl-ms-menu.open { display: block; }
+    .cl-ms-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 4px;
+    }
+    .cl-ms-mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      cursor: pointer;
+    }
+    .cl-ms-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #0f172a;
+    }
+    .cl-ms-item:hover { background: #f1f5f9; }
+    .cl-ms-item input { margin: 0; cursor: pointer; }
 
     .farmer-focus-banner {
       display: none;
@@ -206,6 +276,157 @@
       cursor: pointer;
     }
     .c-card:hover { background: #f8fafc; }
+
+    /* Weighbridge Slide-Over Drawer */
+    .wb-slide-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 120;
+    }
+    .wb-slide-backdrop.open { display: block; }
+    .wb-slide-panel {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: min(980px, 100vw);
+      height: 100vh;
+      background: #ffffff;
+      z-index: 130;
+      box-shadow: -12px 0 32px rgba(15, 23, 42, 0.25);
+      transition: right 0.28s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .wb-slide-panel.open { right: 0; }
+    .wb-slide-header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .wb-slide-header h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .wb-slide-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .ak-filter-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .ak-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ak-field label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .ak-select, .ak-date {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .ak-btn {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ak-btn-light {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ak-day-banner {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-left: 4px solid #0f766e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #064e3b;
+    }
+    .ak-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ak-stat {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .ak-lbl { font-size: 11.5px; color: #64748b; font-weight: 700; }
+    .ak-val { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+    .ak-val.teal { color: #0f766e; }
+    .ak-val.green { color: #15803d; }
+    .ak-pct-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ak-pct-card {
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .ak-pct-green { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .ak-pct-yellow { background: #fef9c3; border-color: #eab308; color: #713f12; }
+    .ak-pct-red { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .ak-sub-title { font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 12px 0 6px; }
+    .ak-table-wrap { overflow-x: auto; }
+    .ak-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ak-table th, .ak-table td { border-bottom: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; }
+    .ak-table th { background: #f1f5f9; font-weight: 800; }
+    .ak-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-block;
+    }
+    .ak-green { background: #16a34a; }
+    .ak-yellow { background: #ca8a04; }
+    .ak-red { background: #dc2626; }
+    @media (max-width: 620px) {
+      .ak-pct-bar { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -229,8 +450,9 @@
         <div class="brand-sub" id="adminSessionInfo">Logged in as Admin • Cloud Sync Ready</div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-outline" onclick="autoFetchAllClustersFromCloud(true)">🔄 Sync Now</button>
-        <button class="btn btn-primary" onclick="exportAdminFilteredExcel()">📤 Export Excel</button>
+        <button class="btn btn-primary" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
+        <button class="btn btn-outline" onclick="syncEverythingAdmin(true)">🔄 Sync Now</button>
+        <button class="btn btn-outline" onclick="exportAdminFilteredExcel()">📤 Export Excel</button>
         <button class="btn btn-danger" onclick="doAdminLogout()">Logout</button>
       </div>
     </header>
@@ -261,17 +483,14 @@
         </div>
 
         <div class="filter-group">
-          <label for="filterCluster" style="font-size:12px; font-weight:700;">Cluster:</label>
-          <select id="filterCluster" onchange="renderAdminView()">
-            <option value="ALL">All Clusters</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="filterFA" style="font-size:12px; font-weight:700;">FA:</label>
-          <select id="filterFA" onchange="renderAdminView()">
-            <option value="ALL">All FAs</option>
-          </select>
+          <label for="adminClMsBtn" style="font-size:12px; font-weight:700;">Cluster:</label>
+          <div class="cl-ms-wrap" data-ms-owner="admin">
+            <button type="button" class="cl-ms-btn" id="adminClMsBtn" onclick="toggleClusterMultiMenu('admin', event)">
+              <span id="adminClMsLabel">All Clusters</span>
+              <span>▾</span>
+            </button>
+            <div class="cl-ms-menu" id="adminClMsMenu"></div>
+          </div>
         </div>
 
         <input type="date" id="filterFromDate" onchange="renderAdminView()" title="From Date" />
@@ -291,18 +510,159 @@
         <button class="tab-btn" id="tabBtnActivities" onclick="switchAdminTab('activities')">📋 Activities History</button>
         <button class="tab-btn" id="tabBtnHarvests" onclick="switchAdminTab('harvests')">🌴 Harvester History</button>
         <button class="tab-btn" id="tabBtnFarmers" onclick="switchAdminTab('farmers')">👨‍🌾 Farmers & Lands</button>
+        <button class="tab-btn" id="tabBtnWeighbridge" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
       </div>
 
       <div class="panel" id="adminTablePanel"></div>
     </div>
   </div>
 
+  <!-- Weighbridge Slide-Out Drawer -->
+  <div id="wbSlideBackdrop" class="wb-slide-backdrop" onclick="closeWeighbridgeSlide()"></div>
+  <aside id="wbSlidePanel" class="wb-slide-panel" aria-label="Weighbridge Slide Panel">
+    <div class="wb-slide-header">
+      <h3>⚖️ Weighbridge & Cluster Wise FFB + Date-wise Fruit</h3>
+      <button type="button" class="btn btn-danger" onclick="closeWeighbridgeSlide()">✕ Close</button>
+    </div>
+    <div class="wb-slide-body" id="adminKataLinkedAddonSection">
+      <div class="ak-filter-grid">
+        <div class="ak-field">
+          <label>🌿 Cluster Select</label>
+          <div class="cl-ms-wrap" data-ms-owner="wb">
+            <button type="button" class="cl-ms-btn" id="wbClMsBtn" onclick="toggleClusterMultiMenu('wb', event)">
+              <span id="wbClMsLabel">All Clusters</span>
+              <span>▾</span>
+            </button>
+            <div class="cl-ms-menu" id="wbClMsMenu"></div>
+          </div>
+        </div>
+
+        <div class="ak-field">
+          <label for="akWbFilterSelect">⚖️ Weighbridge Select</label>
+          <select id="akWbFilterSelect" class="ak-select" onchange="renderFilteredAdminView()">
+            <option value="ALL">All Weighbridges (20)</option>
+          </select>
+        </div>
+
+        <div class="ak-field">
+          <label for="akFromDate">📅 From Date</label>
+          <input type="date" id="akFromDate" class="ak-date" onchange="renderFilteredAdminView()" />
+        </div>
+
+        <div class="ak-field">
+          <label for="akToDate">📅 To Date</label>
+          <input type="date" id="akToDate" class="ak-date" onchange="renderFilteredAdminView()" />
+        </div>
+
+        <button type="button" class="ak-btn-light" onclick="setTodayInWbSlide()">Today Fruit</button>
+        <button type="button" class="ak-btn-light" onclick="resetWbSlideFilters()">Clear</button>
+        <button type="button" class="ak-btn" id="akRefreshBtn" onclick="refreshAdminKataAddon(true)">🔄 Refresh</button>
+      </div>
+
+      <div class="ak-day-banner" id="akDayFruitBanner">
+        ఆ రోజు / ఎంచుకున్న తేదీలో వచ్చిన మొత్తం Fruit (FFB): <strong>0.000 T (0 KG)</strong> • Slips: <strong>0</strong> • FA Linked: <strong>0</strong>
+      </div>
+
+      <div class="ak-stats">
+        <div class="ak-stat">
+          <div class="ak-lbl">Selected Period Fruit (Tons)</div>
+          <div class="ak-val teal" id="akTotalTons">0.000 T</div>
+        </div>
+        <div class="ak-stat">
+          <div class="ak-lbl">Selected Period Fruit (KG)</div>
+          <div class="ak-val" id="akTotalKg">0 KG</div>
+        </div>
+        <div class="ak-stat">
+          <div class="ak-lbl">FA Linked Entries</div>
+          <div class="ak-val green" id="akLinkedCount">0</div>
+        </div>
+        <div class="ak-stat">
+          <div class="ak-lbl">FA Linked Fruit (Tons)</div>
+          <div class="ak-val green" id="akLinkedTons">0.000 T</div>
+        </div>
+      </div>
+
+      <div class="ak-pct-bar">
+        <div class="ak-pct-card ak-pct-green" id="akGreenPctBox">🟢 Green: 0% (0)</div>
+        <div class="ak-pct-card ak-pct-yellow" id="akYellowPctBox">🟡 Yellow: 0% (0)</div>
+        <div class="ak-pct-card ak-pct-red" id="akRedPctBox">🔴 Red: 0% (0)</div>
+      </div>
+
+      <div class="ak-sub-title">🔗 FA Link చేసిన డేటా (Unripe / Under Ripe / Waste / Long Sticks)</div>
+      <div class="ak-table-wrap">
+        <table class="ak-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Supplier ID</th>
+              <th>Farmer</th>
+              <th>Cluster</th>
+              <th>Net Fruit</th>
+              <th>Unripe</th>
+              <th>Under Ripe</th>
+              <th>Waste</th>
+              <th>Long Sticks</th>
+              <th>WB / SAP</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="akLinkedTbody">
+            <tr><td colspan="11">లోడ్ అవుతోంది...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ak-sub-title">📋 ఆ రోజు వచ్చిన Weighbridge Fruit Slips</div>
+      <div class="ak-table-wrap">
+        <table class="ak-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Supplier ID</th>
+              <th>Farmer</th>
+              <th>Cluster</th>
+              <th>Net Fruit</th>
+              <th>WB / SAP</th>
+            </tr>
+          </thead>
+          <tbody id="akAllKataTbody">
+            <tr><td colspan="6">లోడ్ అవుతోంది...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </aside>
+
   <script>
     const ADMIN_PASSCODE = "admin123";
     const ADMIN_SESSION_KEY = "nbl_admin_logged_in_v1";
     const ADMIN_DATA_KEY = "nbl_admin_master_farmers_v1";
     const ADMIN_FIREBASE_DB_URL = "https://oilpam-tracker-default-rtdb.firebaseio.com";
+    const WB_CREDS_KEY = "nbl_20_weighbridge_creds_v1";
     const MAX_DISPLAY_ROWS = 250;
+
+    const DEFAULT_20_WB_LABELS = [
+      ["Annadevarapeta", "Annadevarapeta (ADP • C117)"],
+      ["Bandhamcherla", "Bandhamcherla (BMC • C107)"],
+      ["Borrampalem", "Borrampalem (BRP • C104)"],
+      ["Buttaigudem", "Buttaigudem (BTG • C115)"],
+      ["Devulapalli", "Devulapalli (DVP • C105)"],
+      ["Dondapudi", "Dondapudi (DDP • C100)"],
+      ["Gopalapuram", "Gopalapuram (GPM • C114)"],
+      ["Jangareddigudem", "Jangareddigudem (JRG • M100)"],
+      ["Jeelugumilli", "Jeelugumilli (JEE • C108)"],
+      ["Koyyalagudem", "Koyyalagudem (KYG • C112)"],
+      ["Kuntalagudem", "Kuntalagudem (KTG • C116)"],
+      ["Lakshmipuram", "Lakshmipuram (LKP • C103)"],
+      ["Makkinavarigudem", "Makkinavarigudem (MKG • C101)"],
+      ["Nimmallagudem", "Nimmallagudem (NMG • C111)"],
+      ["Rajavaram", "Rajavaram (RJV • C113)"],
+      ["Rajupothepalli", "Rajupothepalli (RJP • C102)"],
+      ["TNarasapuram", "T Narasapuram (TNP • C109)"],
+      ["Taduvai", "Taduvai (TDV • C106)"],
+      ["Thirumaladevipeta", "Thirumaladevipeta (TDP • C110)"],
+      ["Velagapadu", "Velagapadu (VLP • C119)"]
+    ];
 
     const STANDARD_ACTIVITIES = [
       "Plantation Extension",
@@ -329,6 +689,201 @@
     let isAdminAuthenticated = false;
     let searchDebounceTimer = null;
 
+    let cachedSlips = [];
+    let cachedLinked = [];
+    let cachedClustersRaw = {};
+
+    const selectedClustersMap = {
+      admin: new Set(),
+      wb: new Set()
+    };
+
+    function toggleClusterMultiMenu(owner, event) {
+      if (event) event.stopPropagation();
+      const targetMenuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const targetMenu = document.getElementById(targetMenuId);
+      const willOpen = targetMenu && !targetMenu.classList.contains("open");
+      document.querySelectorAll(".cl-ms-menu.open").forEach(m => m.classList.remove("open"));
+      if (willOpen && targetMenu) {
+        targetMenu.classList.add("open");
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".cl-ms-wrap")) {
+        document.querySelectorAll(".cl-ms-menu.open").forEach(m => m.classList.remove("open"));
+      }
+    });
+
+    function getSelectedClustersList(owner) {
+      return Array.from(selectedClustersMap[owner] || []);
+    }
+
+    function updateClusterMultiLabel(owner) {
+      const labelEl = document.getElementById(owner === "wb" ? "wbClMsLabel" : "adminClMsLabel");
+      if (!labelEl) return;
+      const list = getSelectedClustersList(owner);
+      if (!list.length) {
+        labelEl.textContent = "All Clusters";
+      } else if (list.length <= 3) {
+        labelEl.textContent = list.join(", ");
+      } else {
+        labelEl.textContent = `${list.slice(0, 2).join(", ")} +${list.length - 2}`;
+      }
+    }
+
+    function setSingleClusterFilter(clVal) {
+      const set = selectedClustersMap.admin;
+      set.clear();
+      if (clVal && clVal !== "ALL") {
+        set.add(clVal);
+      }
+      syncClusterCheckboxes("admin");
+      updateClusterMultiLabel("admin");
+      renderAdminView();
+    }
+
+    function syncClusterCheckboxes(owner) {
+      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menu = document.getElementById(menuId);
+      const set = selectedClustersMap[owner];
+      if (!menu || !set) return;
+      menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => {
+        const clVal = cb.getAttribute("data-cl");
+        cb.checked = Array.from(set).some(x => x.toLowerCase() === clVal.toLowerCase());
+      });
+    }
+
+    function onClusterCheckboxChange(owner, clValue, checked) {
+      const set = selectedClustersMap[owner];
+      if (!set) return;
+      if (checked) set.add(clValue);
+      else set.delete(clValue);
+      updateClusterMultiLabel(owner);
+      if (owner === "wb") renderFilteredAdminView();
+      else renderAdminView();
+    }
+
+    function selectAllClusters(owner) {
+      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menu = document.getElementById(menuId);
+      const set = selectedClustersMap[owner];
+      if (!menu || !set) return;
+      set.clear();
+      menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => {
+        cb.checked = true;
+        set.add(cb.getAttribute("data-cl"));
+      });
+      updateClusterMultiLabel(owner);
+      if (owner === "wb") renderFilteredAdminView();
+      else renderAdminView();
+    }
+
+    function clearSelectedClusters(owner) {
+      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menu = document.getElementById(menuId);
+      const set = selectedClustersMap[owner];
+      if (!menu || !set) return;
+      set.clear();
+      menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => {
+        cb.checked = false;
+      });
+      updateClusterMultiLabel(owner);
+      if (owner === "wb") renderFilteredAdminView();
+      else renderAdminView();
+    }
+
+    function renderClusterMultiMenu(owner, clusterList) {
+      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menu = document.getElementById(menuId);
+      if (!menu) return;
+
+      const set = selectedClustersMap[owner];
+      const validSet = new Set(clusterList.map(x => x.toLowerCase()));
+      Array.from(set).forEach(val => {
+        if (!validSet.has(val.toLowerCase())) set.delete(val);
+      });
+
+      menu.innerHTML =
+        `<div class="cl-ms-head">
+          <button type="button" class="cl-ms-mini-btn" onclick="selectAllClusters('${owner}')">All</button>
+          <button type="button" class="cl-ms-mini-btn" onclick="clearSelectedClusters('${owner}')">Clear</button>
+        </div>` +
+        clusterList
+          .map(cl => {
+            const isChecked = Array.from(set).some(x => x.toLowerCase() === cl.toLowerCase());
+            const escaped = cl.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+            return `
+              <label class="cl-ms-item" onclick="event.stopPropagation()">
+                <input type="checkbox" data-cl="${escaped}" ${isChecked ? "checked" : ""} onchange="onClusterCheckboxChange('${owner}', this.getAttribute('data-cl'), this.checked)" />
+                <span>${cl}</span>
+              </label>
+            `;
+          })
+          .join("");
+
+      updateClusterMultiLabel(owner);
+    }
+
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function setTodayInWbSlide() {
+      const today = getLocalTodayIso();
+      const fromEl = document.getElementById("akFromDate");
+      const toEl = document.getElementById("akToDate");
+      if (fromEl) fromEl.value = today;
+      if (toEl) toEl.value = today;
+      renderFilteredAdminView();
+    }
+
+    function resetWbSlideFilters() {
+      clearSelectedClusters("wb");
+      const wbEl = document.getElementById("akWbFilterSelect");
+      const fromEl = document.getElementById("akFromDate");
+      const toEl = document.getElementById("akToDate");
+      if (wbEl) wbEl.value = "ALL";
+      if (fromEl) fromEl.value = "";
+      if (toEl) toEl.value = "";
+      renderFilteredAdminView();
+    }
+
+    function openWeighbridgeSlide() {
+      document.getElementById("wbSlideBackdrop")?.classList.add("open");
+      document.getElementById("wbSlidePanel")?.classList.add("open");
+      refreshAdminKataAddon(true);
+    }
+
+    function closeWeighbridgeSlide() {
+      document.getElementById("wbSlideBackdrop")?.classList.remove("open");
+      document.getElementById("wbSlidePanel")?.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeWeighbridgeSlide();
+    });
+
+    function toArraySafe(val) {
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+      return [];
+    }
+
+    function mergeUniqueRecords(listA, listB, getKeyFn) {
+      const map = new Map();
+      [...listA, ...listB].forEach((item, idx) => {
+        if (!item || typeof item !== "object") return;
+        const k = getKeyFn(item) || `IDX_${idx}_${JSON.stringify(item).slice(0, 40)}`;
+        if (!map.has(k)) map.set(k, item);
+      });
+      return Array.from(map.values());
+    }
+
     function debouncedRenderAdminView() {
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(renderAdminView, 180);
@@ -341,15 +896,25 @@
 
     function normalizeDate(d) {
       if (!d) return "";
+      if (typeof d === "number" && d > 1000000000) {
+        const dt = new Date(d);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      }
       let s = String(d).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
       let parts = s.split(/[\/\-]/);
       if (parts.length === 3) {
         if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
         let y = parts[2].length === 2 ? "20" + parts[2] : parts[2];
         return `${y}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
       }
-      return s;
+      return s.slice(0, 10);
+    }
+
+    function resolveRecordDate(item) {
+      if (!item || typeof item !== "object") return "";
+      const raw = item.date || item.slipDate || item.weighDate || item.createdDate || item.createdAt || item.linkedAt || "";
+      return normalizeDate(raw);
     }
 
     function getFarmerKey(f) {
@@ -377,6 +942,7 @@
     function doAdminLogout() {
       isAdminAuthenticated = false;
       localStorage.removeItem(ADMIN_SESSION_KEY);
+      closeWeighbridgeSlide();
       document.getElementById("adminUserInput").value = "";
       document.getElementById("adminPassInput").value = "";
       document.getElementById("adminAppShell").style.display = "none";
@@ -389,7 +955,7 @@
       document.getElementById("adminSessionInfo").innerText = `Admin: ${user} • Farmer & Activity Wise View`;
       populateFilterDropdowns();
       renderAdminView();
-      autoFetchAllClustersFromCloud(false);
+      syncEverythingAdmin(false);
     }
 
     function mergeIntoAdmin(incomingFarmers) {
@@ -548,11 +1114,13 @@
     }
 
     async function autoFetchAllClustersFromCloud(showToast = false) {
-      if (!isAdminAuthenticated || !ADMIN_FIREBASE_DB_URL) return;
+      if (!ADMIN_FIREBASE_DB_URL) return;
       try {
-        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/clusters.json`);
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/clusters.json?t=${Date.now()}`);
         if (!res.ok) return;
         const allClustersObj = await res.json();
+        cachedClustersRaw = allClustersObj && typeof allClustersObj === "object" ? allClustersObj : {};
+
         if (!allClustersObj || typeof allClustersObj !== "object") {
           if (showToast) alert("Firebase లో ఇంకా కొత్త డేటా రాలేదు.");
           return;
@@ -564,8 +1132,10 @@
 
         populateFilterDropdowns();
         renderAdminView();
+        await refreshAdminKataAddon(false);
+
         const infoEl = document.getElementById("adminSessionInfo");
-        if (infoEl) {
+        if (infoEl && isAdminAuthenticated) {
           infoEl.innerText = `Admin Cloud Synced • Last synced: ${new Date().toLocaleTimeString()}`;
         }
         if (showToast) alert("అన్ని క్లస్టర్ల డేటా Firebase నుండి సింక్ అయ్యింది!");
@@ -574,41 +1144,65 @@
       }
     }
 
+    async function syncEverythingAdmin(showToast = false) {
+      await autoFetchAllClustersFromCloud(false);
+      await refreshAdminKataAddon(true);
+      if (showToast) alert("Cluster & Weighbridge డేటా సింక్ పూర్తయింది!");
+    }
+
+    function collectExistingClusters() {
+      const clusters = new Set();
+
+      if (cachedClustersRaw && typeof cachedClustersRaw === "object") {
+        Object.entries(cachedClustersRaw).forEach(([cKey, bundle]) => {
+          if (bundle && typeof bundle === "object") {
+            const cName = String(bundle.cluster || cKey || "").trim();
+            if (cName) clusters.add(cName);
+            toArraySafe(bundle.farmers).forEach(f => {
+              if (f.cluster) clusters.add(String(f.cluster).trim());
+            });
+          } else if (cKey) {
+            clusters.add(String(cKey).trim());
+          }
+        });
+      }
+
+      adminFarmers.forEach(f => {
+        const fCluster = String(f.cluster || "").trim();
+        if (fCluster && fCluster !== "Unassigned") clusters.add(fCluster);
+        (f.lands || []).forEach(l => {
+          const lCluster = String(l.cluster || "").trim();
+          if (lCluster && lCluster !== "Unassigned") clusters.add(lCluster);
+        });
+      });
+
+      return Array.from(clusters).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+
     function populateFilterDropdowns() {
       const fmSel = document.getElementById("filterFarmer");
       const actSel = document.getElementById("filterActivityType");
-      const cSel = document.getElementById("filterCluster");
-      const fSel = document.getElementById("filterFA");
 
       const curFarmer = fmSel.value;
       const curAct = actSel.value;
-      const curC = cSel.value;
-      const curF = fSel.value;
 
       const farmerOptionsMap = new Map();
       const actTypesSet = new Set(STANDARD_ACTIVITIES);
-      const clusters = new Set();
-      const fas = new Set();
+      const sortedClusters = collectExistingClusters();
 
       adminFarmers.forEach(f => {
         const key = getFarmerKey(f);
         const ownerId = String(f.owner || f.sap || f.supplierId || "").trim();
         const fName = String(f.name || "Unknown Farmer").trim();
         const fCluster = String(f.cluster || "Unassigned").trim() || "Unassigned";
-        clusters.add(fCluster);
 
         const label = ownerId ? `${ownerId} — ${fName} (${fCluster})` : `${fName} (${fCluster})`;
         if (!farmerOptionsMap.has(key)) {
           farmerOptionsMap.set(key, { key, label, sortText: `${ownerId} ${fName}`.toLowerCase() });
         }
 
-        (f.lands || []).forEach(l => {
-          if (l.cluster) clusters.add(String(l.cluster).trim());
-        });
-
         (f.fieldActivities || []).forEach(a => {
           if (a.activity) actTypesSet.add(String(a.activity).trim());
-          if (a.faName) fas.add(String(a.faName).trim());
         });
       });
 
@@ -622,20 +1216,13 @@
         sortedActs.map(act => `<option value="${act.replace(/"/g, '&quot;')}">${act}</option>`).join("");
       if (Array.from(actSel.options).some(o => o.value === curAct)) actSel.value = curAct;
 
-      cSel.innerHTML = `<option value="ALL">All Clusters (${clusters.size})</option>` +
-        Array.from(clusters).sort().map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join("");
-      if (Array.from(cSel.options).some(o => o.value === curC)) cSel.value = curC;
-
-      fSel.innerHTML = `<option value="ALL">All FAs</option>` +
-        Array.from(fas).sort().map(fa => `<option value="${fa.replace(/"/g, '&quot;')}">${fa}</option>`).join("");
-      if (Array.from(fSel.options).some(o => o.value === curF)) fSel.value = curF;
+      renderClusterMultiMenu("admin", sortedClusters);
     }
 
     function resetAdminFilters() {
       document.getElementById("filterFarmer").value = "ALL";
       document.getElementById("filterActivityType").value = "ALL";
-      document.getElementById("filterCluster").value = "ALL";
-      document.getElementById("filterFA").value = "ALL";
+      clearSelectedClusters("admin");
       document.getElementById("filterFromDate").value = "";
       document.getElementById("filterToDate").value = "";
       document.getElementById("filterSearch").value = "";
@@ -673,11 +1260,16 @@
     function getFilteredRecords() {
       const selFarmerKey = document.getElementById("filterFarmer").value;
       const selActType = document.getElementById("filterActivityType").value;
-      const selCluster = document.getElementById("filterCluster").value;
-      const selFA = document.getElementById("filterFA").value;
+      const chosenClusters = getSelectedClustersList("admin").map(x => x.toLowerCase());
       const fromD = document.getElementById("filterFromDate").value;
       const toD = document.getElementById("filterToDate").value;
       const q = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
+
+      const matchesCluster = clVal => {
+        const clean = String(clVal || "Unassigned").trim().toLowerCase();
+        if (chosenClusters.length && !chosenClusters.includes(clean)) return false;
+        return true;
+      };
 
       const activityRows = [];
       const harvestRows = [];
@@ -696,7 +1288,7 @@
           const l = lands[j];
           const lCluster = (l.cluster || fCluster).trim() || "Unassigned";
           const oldId = getOldLandId(l);
-          const fMatchCluster = (selCluster === "ALL" || lCluster === selCluster);
+          const fMatchCluster = matchesCluster(lCluster);
           const searchBlob = q ? `${f.name} ${f.owner} ${f.phone} ${l.landId} ${oldId} ${lCluster}`.toLowerCase() : "";
 
           if (fMatchCluster && (!q || searchBlob.includes(q))) {
@@ -719,7 +1311,7 @@
           for (let k = 0; k < hist.length; k++) {
             const h = hist[k];
             const hDate = normalizeDate(h.date);
-            if (selCluster !== "ALL" && lCluster !== selCluster) continue;
+            if (!matchesCluster(lCluster)) continue;
             if (fromD && hDate < fromD) continue;
             if (toD && hDate > toD) continue;
             if (q) {
@@ -760,9 +1352,8 @@
           const resolvedLandId = act.landId || (matchedLand ? matchedLand.landId : "-");
           const resolvedOldId = act.oldLandId || (matchedLand ? getOldLandId(matchedLand) : "-");
 
-          if (selCluster !== "ALL" && aCluster !== selCluster) continue;
+          if (!matchesCluster(aCluster)) continue;
           if (selActType !== "ALL" && actName !== selActType) continue;
-          if (selFA !== "ALL" && faName !== selFA) continue;
           if (fromD && aDate < fromD) continue;
           if (toD && aDate > toD) continue;
 
@@ -867,8 +1458,8 @@
       });
 
       const cardsDiv = document.getElementById("clusterSummaryCards");
-      cardsDiv.innerHTML = Array.from(clusterMap.values()).sort((a,b) => a.cluster.localeCompare(b.cluster)).map(c => `
-        <div class="c-card" onclick="document.getElementById('filterCluster').value='${c.cluster.replace(/'/g,"\\'")}'; renderAdminView();">
+      cardsDiv.innerHTML = Array.from(clusterMap.values()).sort((a,b) => a.cluster.localeCompare(b.cluster, undefined, { numeric: true })).map(c => `
+        <div class="c-card" onclick="setSingleClusterFilter('${c.cluster.replace(/'/g,"\\'")}');">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="badge-cluster">Cluster: ${c.cluster}</span>
             <strong style="font-size:13px; color:#0f766e;">${c.tons.toFixed(2)} T</strong>
@@ -1023,7 +1614,9 @@
     }
 
     function exportAdminFilteredExcel() {
-      if (typeof XLSX === "undefined") return;      if (!combinedRows.length) {
+      if (typeof XLSX === "undefined") return;
+      const { combinedRows } = getFilteredRecords();
+      if (!combinedRows.length) {
         alert("ఎక్స్‌పోర్ట్ చేయడానికి డేటా లేదు.");
         return;
       }
@@ -1033,6 +1626,257 @@
       XLSX.writeFile(wb, `Admin_Farmer_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
+    function buildSupplierClusterMap(clustersObj) {
+      const supClusterMap = new Map();
+      if (!clustersObj || typeof clustersObj !== "object") return supClusterMap;
+
+      Object.entries(clustersObj).forEach(([cKey, bundle]) => {
+        if (!bundle || typeof bundle !== "object") return;
+        const cName = String(bundle.cluster || cKey || "").trim();
+        toArraySafe(bundle.farmers).forEach(f => {
+          const sup = String(f.supplierId || f.suppId || f.sapId || f.ownerId || f.owner || "").trim().toLowerCase();
+          const fCluster = String(f.cluster || cName || "").trim();
+          if (sup && fCluster) supClusterMap.set(sup, fCluster);
+        });
+      });
+
+      adminFarmers.forEach(f => {
+        const sup = String(f.owner || f.sap || f.supplierId || "").trim().toLowerCase();
+        const fCluster = String(f.cluster || "").trim();
+        if (sup && fCluster && fCluster !== "Unassigned" && !supClusterMap.has(sup)) {
+          supClusterMap.set(sup, fCluster);
+        }
+      });
+
+      return supClusterMap;
+    }
+
+    function getWbFilterOptions(slips, linked) {
+      const map = new Map();
+
+      DEFAULT_20_WB_LABELS.forEach(([id, label]) => {
+        map.set(id.toLowerCase(), label);
+      });
+
+      try {
+        const savedCreds = JSON.parse(localStorage.getItem(WB_CREDS_KEY) || "[]");
+        if (Array.isArray(savedCreds)) {
+          savedCreds.forEach(w => {
+            const id = String(w.loginId || "").trim();
+            if (id) map.set(id.toLowerCase(), `${w.ccName || id} (${w.code || ""} • ${w.sapCode || ""})`);
+          });
+        }
+      } catch (e) {}
+
+      [...slips, ...linked].forEach(item => {
+        const rawId = String(item.wbLoginId || item.ccName || "").trim();
+        if (rawId && !map.has(rawId.toLowerCase())) {
+          map.set(rawId.toLowerCase(), `${item.ccName || rawId}${item.sapCode ? " • " + item.sapCode : ""}`);
+        }
+      });
+
+      return Array.from(map.entries());
+    }
+
+    function getClusterSelectorOptions(slips, linked, supClusterMap) {
+      const set = new Set(collectExistingClusters());
+
+      [...slips, ...linked].forEach(item => {
+        const sup = String(item.supplierId || item.sapId || item.ownerId || "").trim().toLowerCase();
+        const cl = String(item.cluster || supClusterMap.get(sup) || "").trim();
+        if (cl && cl !== "Unassigned") set.add(cl);
+      });
+
+      return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+
+    function renderFilteredAdminView() {
+      const supClusterMap = buildSupplierClusterMap(cachedClustersRaw);
+
+      const chosenWb = String(document.getElementById("akWbFilterSelect")?.value || "ALL").trim().toLowerCase();
+      const chosenClusters = getSelectedClustersList("wb").map(x => x.toLowerCase());
+      const fromDate = normalizeDate(document.getElementById("akFromDate")?.value || "");
+      const toDate = normalizeDate(document.getElementById("akToDate")?.value || "");
+
+      const matchesFilters = item => {
+        if (chosenWb !== "all") {
+          const itemWb = String(item.wbLoginId || "").trim().toLowerCase();
+          const itemCcClean = String(item.ccName || "").replace(/\s+/g, "").trim().toLowerCase();
+          if (itemWb !== chosenWb && itemCcClean !== chosenWb) return false;
+        }
+
+        if (chosenClusters.length) {
+          const sup = String(item.supplierId || item.sapId || item.ownerId || "").trim().toLowerCase();
+          const itemCluster = String(item.cluster || supClusterMap.get(sup) || "").trim().toLowerCase();
+          if (!itemCluster || !chosenClusters.includes(itemCluster)) return false;
+        }
+
+        const recDate = resolveRecordDate(item);
+        if (fromDate && (!recDate || recDate < fromDate)) return false;
+        if (toDate && (!recDate || recDate > toDate)) return false;
+
+        return true;
+      };
+
+      const filteredSlips = cachedSlips.filter(matchesFilters);
+      const filteredLinked = cachedLinked.filter(matchesFilters);
+
+      let totalTons = 0;
+      let totalKg = 0;
+      filteredSlips.forEach(s => {
+        const t = parseFloat(s.tons) || (parseFloat(s.netKg) ? parseFloat(s.netKg) / 1000 : 0);
+        const kg = parseFloat(s.netKg) || Math.round(t * 1000);
+        totalTons += t;
+        totalKg += kg;
+      });
+
+      let linkedTons = 0;
+      let greenCnt = 0;
+      let yellowCnt = 0;
+      let redCnt = 0;
+
+      filteredLinked.forEach(r => {
+        linkedTons += parseFloat(r.tons) || 0;
+        const st = String(r.colorStatus || "").toLowerCase();
+        if (st === "green") greenCnt++;
+        else if (st === "yellow") yellowCnt++;
+        else redCnt++;
+      });
+
+      const totalLinkedCnt = filteredLinked.length;
+      const greenPct = totalLinkedCnt ? ((greenCnt / totalLinkedCnt) * 100).toFixed(1) : "0.0";
+      const yellowPct = totalLinkedCnt ? ((yellowCnt / totalLinkedCnt) * 100).toFixed(1) : "0.0";
+      const redPct = totalLinkedCnt ? ((redCnt / totalLinkedCnt) * 100).toFixed(1) : "0.0";
+
+      const dateText = fromDate || toDate
+        ? `${fromDate || "Start"} నుండి ${toDate || "End"} వరకు`
+        : "అన్ని తేదీలు (All Dates)";
+      const rawClList = getSelectedClustersList("wb");
+      const clText = rawClList.length ? `Clusters: ${rawClList.join(", ")}` : "All Clusters";
+      const wbText = chosenWb === "all" ? "All Weighbridges" : (document.getElementById("akWbFilterSelect")?.selectedOptions?.[0]?.text || chosenWb);
+
+      const bannerEl = document.getElementById("akDayFruitBanner");
+      if (bannerEl) {
+        bannerEl.innerHTML =
+          `📅 ${dateText} • 🌿 ${clText} • ⚖️ ${wbText} — ` +
+          `వచ్చిన Fruit: <strong>${totalTons.toFixed(3)} T (${totalKg.toFixed(0)} KG)</strong> • ` +
+          `Slips: <strong>${filteredSlips.length}</strong> • FA Linked: <strong>${totalLinkedCnt}</strong>`;
+      }
+
+      document.getElementById("akTotalTons").textContent = `${totalTons.toFixed(3)} T`;
+      document.getElementById("akTotalKg").textContent = `${totalKg.toFixed(0)} KG`;
+      document.getElementById("akLinkedCount").textContent = String(totalLinkedCnt);
+      document.getElementById("akLinkedTons").textContent = `${linkedTons.toFixed(3)} T`;
+
+      document.getElementById("akGreenPctBox").textContent = `🟢 Green: ${greenPct}% (${greenCnt})`;
+      document.getElementById("akYellowPctBox").textContent = `🟡 Yellow: ${yellowPct}% (${yellowCnt})`;
+      document.getElementById("akRedPctBox").textContent = `🔴 Red: ${redPct}% (${redCnt})`;
+
+      const linkedTbody = document.getElementById("akLinkedTbody");
+      if (!filteredLinked.length) {
+        linkedTbody.innerHTML = `<tr><td colspan="11">ఎంచుకున్న Cluster / Weighbridge / Date కి FA Link డేటా లేదు.</td></tr>`;
+      } else {
+        linkedTbody.innerHTML = filteredLinked
+          .sort((a, b) => (b.linkedAt || 0) - (a.linkedAt || 0))
+          .map(r => {
+            const sup = r.supplierId || "-";
+            const clLabel = r.cluster || supClusterMap.get(String(sup).toLowerCase()) || "-";
+            const dStr = resolveRecordDate(r) || "-";
+            const cls = r.colorStatus === "green" ? "ak-green" : r.colorStatus === "yellow" ? "ak-yellow" : "ak-red";
+            return `
+              <tr>
+                <td>${dStr}</td>
+                <td><strong>${sup}</strong></td>
+                <td>${r.farmerName || "-"}</td>
+                <td>${clLabel}</td>
+                <td><strong>${Number(r.tons || 0).toFixed(3)} T</strong> (${r.netKg || 0} KG)</td>
+                <td>${r.unripeBunches ?? 0}</td>
+                <td>${r.underRipeBunches ?? 0}</td>
+                <td>${r.wasteBunches ?? 0}</td>
+                <td>${r.longSticks ?? 0}</td>
+                <td>${r.ccName || r.wbLoginId || ""} (${r.sapCode || ""})</td>
+                <td><span class="ak-badge ${cls}">${r.statusLabel || (r.colorStatus || "RED").toUpperCase()}</span></td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      const allKataTbody = document.getElementById("akAllKataTbody");
+      if (!filteredSlips.length) {
+        allKataTbody.innerHTML = `<tr><td colspan="6">ఎంచుకున్న Cluster / Weighbridge / Date కి Fruit slips లేవు.</td></tr>`;
+      } else {
+        allKataTbody.innerHTML = filteredSlips
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          .map(s => {
+            const sup = s.supplierId || s.sapId || s.ownerId || "-";
+            const clLabel = s.cluster || supClusterMap.get(String(sup).toLowerCase()) || "-";
+            const dStr = resolveRecordDate(s) || "-";
+            const t = parseFloat(s.tons) || (parseFloat(s.netKg) ? parseFloat(s.netKg) / 1000 : 0);
+            const kg = parseFloat(s.netKg) || Math.round(t * 1000);
+            return `
+              <tr>
+                <td>${dStr}</td>
+                <td><strong>${sup}</strong></td>
+                <td>${s.farmerName || "-"}</td>
+                <td>${clLabel}</td>
+                <td><strong>${t.toFixed(3)} T</strong> (${kg.toFixed(0)} KG)</td>
+                <td>${s.ccName || s.wbLoginId || ""} (${s.sapCode || ""})</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    async function refreshAdminKataAddon(fetchFresh = true) {
+      if (fetchFresh) {
+        try {
+          const [slipsV2Res, slipsV1Res, linkedV2Res, linkedV1Res] = await Promise.all([
+            fetch(`${ADMIN_FIREBASE_DB_URL}/kata_slips_v2.json?t=${Date.now()}`).catch(() => null),
+            fetch(`${ADMIN_FIREBASE_DB_URL}/kata_slips.json?t=${Date.now()}`).catch(() => null),
+            fetch(`${ADMIN_FIREBASE_DB_URL}/admin_kata_linked_v2.json?t=${Date.now()}`).catch(() => null),
+            fetch(`${ADMIN_FIREBASE_DB_URL}/admin_kata_linked.json?t=${Date.now()}`).catch(() => null)
+          ]);
+
+          const slipsV2 = slipsV2Res && slipsV2Res.ok ? toArraySafe(await slipsV2Res.json()) : [];
+          const slipsV1 = slipsV1Res && slipsV1Res.ok ? toArraySafe(await slipsV1Res.json()) : [];
+          cachedSlips = mergeUniqueRecords(
+            slipsV2,
+            slipsV1,
+            s => s.id || `${s.date || ""}_${s.supplierId || ""}_${s.netKg || ""}_${s.createdAt || ""}`
+          );
+
+          const linkedV2 = linkedV2Res && linkedV2Res.ok ? toArraySafe(await linkedV2Res.json()) : [];
+          const linkedV1 = linkedV1Res && linkedV1Res.ok ? toArraySafe(await linkedV1Res.json()) : [];
+          cachedLinked = mergeUniqueRecords(
+            linkedV2,
+            linkedV1,
+            r => r.linkRecordId || r.slipId || `${r.date || ""}_${r.supplierId || ""}_${r.linkedAt || ""}`
+          );
+        } catch (err) {
+          console.error("Admin kata addon fetch error:", err);
+        }
+      }
+
+      const supClusterMap = buildSupplierClusterMap(cachedClustersRaw);
+
+      const wbSel = document.getElementById("akWbFilterSelect");
+      if (wbSel) {
+        const prevWb = wbSel.value || "ALL";
+        const wbOpts = getWbFilterOptions(cachedSlips, cachedLinked);
+        wbSel.innerHTML =
+          `<option value="ALL">All Weighbridges (20)</option>` +
+          wbOpts.map(([id, label]) => `<option value="${id}">${label}</option>`).join("");
+        if (Array.from(wbSel.options).some(o => o.value === prevWb)) wbSel.value = prevWb;
+      }
+
+      const clOpts = getClusterSelectorOptions(cachedSlips, cachedLinked, supClusterMap);
+      renderClusterMultiMenu("wb", clOpts);
+
+      renderFilteredAdminView();
+    }
+
     window.addEventListener("load", function() {
       localStorage.removeItem(ADMIN_SESSION_KEY);
       isAdminAuthenticated = false;
@@ -1040,10 +1884,11 @@
       document.getElementById("adminPassInput").value = "";
       document.getElementById("adminAppShell").style.display = "none";
       document.getElementById("adminLoginScreen").style.display = "flex";
+      refreshAdminKataAddon(true);
 
       setInterval(() => {
         if (isAdminAuthenticated) {
-          autoFetchAllClustersFromCloud(false);
+          syncEverythingAdmin(false);
         }
       }, 20000);
     });
