@@ -126,11 +126,7 @@
       background: #fff;
     }
 
-    /* Multi-select Cluster Dropdown */
-    .cl-ms-wrap {
-      position: relative;
-      display: inline-block;
-    }
+    .cl-ms-wrap { position: relative; display: inline-block; }
     .cl-ms-btn {
       padding: 8px 11px;
       border: 1px solid #cbd5e1;
@@ -277,7 +273,6 @@
     }
     .c-card:hover { background: #f8fafc; }
 
-    /* Weighbridge Slide-Over Drawer */
     .wb-slide-backdrop {
       display: none;
       position: fixed;
@@ -295,7 +290,7 @@
       background: #ffffff;
       z-index: 130;
       box-shadow: -12px 0 32px rgba(15, 23, 42, 0.25);
-      transition: right 0.28s ease;
+      transition: right 0.22s ease;
       display: flex;
       flex-direction: column;
     }
@@ -310,11 +305,7 @@
       gap: 10px;
     }
     .wb-slide-header h3 { margin: 0; font-size: 16px; font-weight: 800; }
-    .wb-slide-body {
-      padding: 16px;
-      overflow-y: auto;
-      flex: 1;
-    }
+    .wb-slide-body { padding: 16px; overflow-y: auto; flex: 1; }
     .ak-filter-grid {
       display: flex;
       flex-wrap: wrap;
@@ -326,16 +317,8 @@
       padding: 10px;
       margin-bottom: 12px;
     }
-    .ak-field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .ak-field label {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #475569;
-    }
+    .ak-field { display: flex; flex-direction: column; gap: 3px; }
+    .ak-field label { font-size: 10.5px; font-weight: 800; color: #475569; }
     .ak-select, .ak-date {
       padding: 7px 10px;
       border: 1px solid #94a3b8;
@@ -433,7 +416,7 @@
 
   <div id="adminLoginScreen">
     <div class="login-card">
-      <h2>🌴  Admin</h2>
+      <h2>🌴 Admin</h2>
       <p>ప్రతిసారి ఓపెన్ చేసినప్పుడు Admin Name మరియు Passcode ఎంటర్ చేసి Login చేయండి.</p>
       <label for="adminUserInput">Admin Name / ID</label>
       <input type="text" id="adminUserInput" value="" placeholder="Admin Name" autocomplete="username" />
@@ -447,11 +430,11 @@
     <header class="topbar">
       <div>
         <div class="brand-title">🌴 Cluster Admin Control Center</div>
-        <div class="brand-sub" id="adminSessionInfo">Logged in as Admin • Cloud Sync Ready</div>
+        <div class="brand-sub" id="adminSessionInfo">Logged in as Admin • Fast Cloud Sync Ready</div>
       </div>
       <div class="top-actions">
         <button class="btn btn-primary" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
-        <button class="btn btn-outline" onclick="syncEverythingAdmin(true)">🔄 Sync Now</button>
+        <button class="btn btn-outline" id="btnSyncNow" onclick="syncEverythingAdmin(true)">🔄 Sync Now</button>
         <button class="btn btn-outline" onclick="exportAdminFilteredExcel()">📤 Export Excel</button>
         <button class="btn btn-danger" onclick="doAdminLogout()">Logout</button>
       </div>
@@ -607,7 +590,7 @@
             </tr>
           </thead>
           <tbody id="akLinkedTbody">
-            <tr><td colspan="11">లోడ్ అవుతోంది...</td></tr>
+            <tr><td colspan="11">Weighbridge Slide తెరిచినప్పుడు డేటా లోడ్ అవుతుంది...</td></tr>
           </tbody>
         </table>
       </div>
@@ -626,7 +609,7 @@
             </tr>
           </thead>
           <tbody id="akAllKataTbody">
-            <tr><td colspan="6">లోడ్ అవుతోంది...</td></tr>
+            <tr><td colspan="6">Weighbridge Slide తెరిచినప్పుడు డేటా లోడ్ అవుతుంది...</td></tr>
           </tbody>
         </table>
       </div>
@@ -639,7 +622,7 @@
     const ADMIN_DATA_KEY = "nbl_admin_master_farmers_v1";
     const ADMIN_FIREBASE_DB_URL = "https://oilpam-tracker-default-rtdb.firebaseio.com";
     const WB_CREDS_KEY = "nbl_20_weighbridge_creds_v1";
-    const MAX_DISPLAY_ROWS = 250;
+    const MAX_DISPLAY_ROWS = 200;
 
     const DEFAULT_20_WB_LABELS = [
       ["Annadevarapeta", "Annadevarapeta (ADP • C117)"],
@@ -684,19 +667,44 @@
       "Nursery visit"
     ];
 
-    let adminFarmers = JSON.parse(localStorage.getItem(ADMIN_DATA_KEY)) || [];
+    let adminFarmers = [];
+    try {
+      adminFarmers = JSON.parse(localStorage.getItem(ADMIN_DATA_KEY)) || [];
+    } catch (e) {
+      adminFarmers = [];
+    }
+
     let activeAdminTab = "all_farmer";
     let isAdminAuthenticated = false;
     let searchDebounceTimer = null;
+    let isSyncingNow = false;
+    let wbLoadedOnce = false;
 
     let cachedSlips = [];
     let cachedLinked = [];
     let cachedClustersRaw = {};
+    let supplierClusterMapCache = new Map();
+
+    // Indexed lookup maps for fast O(1) matching
+    let farmerByOwnerMap = new Map();
+    let farmerByNameMap = new Map();
 
     const selectedClustersMap = {
       admin: new Set(),
       wb: new Set()
     };
+
+    function rebuildFarmerLookupIndex() {
+      farmerByOwnerMap.clear();
+      farmerByNameMap.clear();
+      for (let i = 0; i < adminFarmers.length; i++) {
+        const f = adminFarmers[i];
+        const owner = String(f.owner || "").trim().toLowerCase();
+        const name = String(f.name || "").trim().toLowerCase();
+        if (owner) farmerByOwnerMap.set(owner, f);
+        if (name) farmerByNameMap.set(name, f);
+      }
+    }
 
     function toggleClusterMultiMenu(owner, event) {
       if (event) event.stopPropagation();
@@ -704,9 +712,7 @@
       const targetMenu = document.getElementById(targetMenuId);
       const willOpen = targetMenu && !targetMenu.classList.contains("open");
       document.querySelectorAll(".cl-ms-menu.open").forEach(m => m.classList.remove("open"));
-      if (willOpen && targetMenu) {
-        targetMenu.classList.add("open");
-      }
+      if (willOpen && targetMenu) targetMenu.classList.add("open");
     }
 
     document.addEventListener("click", function (e) {
@@ -723,21 +729,15 @@
       const labelEl = document.getElementById(owner === "wb" ? "wbClMsLabel" : "adminClMsLabel");
       if (!labelEl) return;
       const list = getSelectedClustersList(owner);
-      if (!list.length) {
-        labelEl.textContent = "All Clusters";
-      } else if (list.length <= 3) {
-        labelEl.textContent = list.join(", ");
-      } else {
-        labelEl.textContent = `${list.slice(0, 2).join(", ")} +${list.length - 2}`;
-      }
+      if (!list.length) labelEl.textContent = "All Clusters";
+      else if (list.length <= 3) labelEl.textContent = list.join(", ");
+      else labelEl.textContent = `${list.slice(0, 2).join(", ")} +${list.length - 2}`;
     }
 
     function setSingleClusterFilter(clVal) {
       const set = selectedClustersMap.admin;
       set.clear();
-      if (clVal && clVal !== "ALL") {
-        set.add(clVal);
-      }
+      if (clVal && clVal !== "ALL") set.add(clVal);
       syncClusterCheckboxes("admin");
       updateClusterMultiLabel("admin");
       renderAdminView();
@@ -748,9 +748,10 @@
       const menu = document.getElementById(menuId);
       const set = selectedClustersMap[owner];
       if (!menu || !set) return;
+      const lowerSet = new Set(Array.from(set).map(x => x.toLowerCase()));
       menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => {
-        const clVal = cb.getAttribute("data-cl");
-        cb.checked = Array.from(set).some(x => x.toLowerCase() === clVal.toLowerCase());
+        const clVal = (cb.getAttribute("data-cl") || "").toLowerCase();
+        cb.checked = lowerSet.has(clVal);
       });
     }
 
@@ -785,9 +786,7 @@
       const set = selectedClustersMap[owner];
       if (!menu || !set) return;
       set.clear();
-      menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => {
-        cb.checked = false;
-      });
+      menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => { cb.checked = false; });
       updateClusterMultiLabel(owner);
       if (owner === "wb") renderFilteredAdminView();
       else renderAdminView();
@@ -804,33 +803,27 @@
         if (!validSet.has(val.toLowerCase())) set.delete(val);
       });
 
-      menu.innerHTML =
-        `<div class="cl-ms-head">
-          <button type="button" class="cl-ms-mini-btn" onclick="selectAllClusters('${owner}')">All</button>
-          <button type="button" class="cl-ms-mini-btn" onclick="clearSelectedClusters('${owner}')">Clear</button>
-        </div>` +
-        clusterList
-          .map(cl => {
-            const isChecked = Array.from(set).some(x => x.toLowerCase() === cl.toLowerCase());
-            const escaped = cl.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-            return `
-              <label class="cl-ms-item" onclick="event.stopPropagation()">
-                <input type="checkbox" data-cl="${escaped}" ${isChecked ? "checked" : ""} onchange="onClusterCheckboxChange('${owner}', this.getAttribute('data-cl'), this.checked)" />
-                <span>${cl}</span>
-              </label>
-            `;
-          })
-          .join("");
+      const headHtml = `<div class="cl-ms-head">
+        <button type="button" class="cl-ms-mini-btn" onclick="selectAllClusters('${owner}')">All</button>
+        <button type="button" class="cl-ms-mini-btn" onclick="clearSelectedClusters('${owner}')">Clear</button>
+      </div>`;
 
+      const itemsHtml = clusterList.map(cl => {
+        const isChecked = Array.from(set).some(x => x.toLowerCase() === cl.toLowerCase());
+        const escaped = cl.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        return `<label class="cl-ms-item" onclick="event.stopPropagation()">
+          <input type="checkbox" data-cl="${escaped}" ${isChecked ? "checked" : ""} onchange="onClusterCheckboxChange('${owner}', this.getAttribute('data-cl'), this.checked)" />
+          <span>${cl}</span>
+        </label>`;
+      }).join("");
+
+      menu.innerHTML = headHtml + itemsHtml;
       updateClusterMultiLabel(owner);
     }
 
     function getLocalTodayIso() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     function setTodayInWbSlide() {
@@ -856,7 +849,7 @@
     function openWeighbridgeSlide() {
       document.getElementById("wbSlideBackdrop")?.classList.add("open");
       document.getElementById("wbSlidePanel")?.classList.add("open");
-      refreshAdminKataAddon(true);
+      refreshAdminKataAddon(!wbLoadedOnce);
     }
 
     function closeWeighbridgeSlide() {
@@ -876,17 +869,22 @@
 
     function mergeUniqueRecords(listA, listB, getKeyFn) {
       const map = new Map();
-      [...listA, ...listB].forEach((item, idx) => {
-        if (!item || typeof item !== "object") return;
-        const k = getKeyFn(item) || `IDX_${idx}_${JSON.stringify(item).slice(0, 40)}`;
-        if (!map.has(k)) map.set(k, item);
-      });
+      const addList = arr => {
+        for (let i = 0; i < arr.length; i++) {
+          const item = arr[i];
+          if (!item || typeof item !== "object") continue;
+          const k = getKeyFn(item) || `${item.date || ""}_${item.supplierId || ""}_${i}`;
+          if (!map.has(k)) map.set(k, item);
+        }
+      };
+      addList(listA);
+      addList(listB);
       return Array.from(map.values());
     }
 
     function debouncedRenderAdminView() {
       clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(renderAdminView, 180);
+      searchDebounceTimer = setTimeout(renderAdminView, 140);
     }
 
     function getOldLandId(land) {
@@ -900,13 +898,13 @@
         const dt = new Date(d);
         return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
       }
-      let s = String(d).trim();
+      const s = String(d).trim();
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      let parts = s.split(/[\/\-]/);
+      const parts = s.split(/[\/\-]/);
       if (parts.length === 3) {
-        if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
-        let y = parts[2].length === 2 ? "20" + parts[2] : parts[2];
-        return `${y}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+        if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
+        const y = parts[2].length === 2 ? "20" + parts[2] : parts[2];
+        return `${y}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
       }
       return s.slice(0, 10);
     }
@@ -950,31 +948,34 @@
     }
 
     function showAdminApp(user) {
+      rebuildFarmerLookupIndex();
       document.getElementById("adminLoginScreen").style.display = "none";
       document.getElementById("adminAppShell").style.display = "block";
-      document.getElementById("adminSessionInfo").innerText = `Admin: ${user} • Farmer & Activity Wise View`;
+      document.getElementById("adminSessionInfo").innerText = `Admin: ${user} • Fast Cloud Sync Ready`;
       populateFilterDropdowns();
       renderAdminView();
-      syncEverythingAdmin(false);
+      autoFetchAllClustersFromCloud(false);
     }
 
     function mergeIntoAdmin(incomingFarmers) {
-      if (!Array.isArray(incomingFarmers) || incomingFarmers.length === 0) return;
+      if (!Array.isArray(incomingFarmers) || incomingFarmers.length === 0) return false;
+      let changed = false;
 
-      incomingFarmers.forEach(incF => {
-        let incOwner = String(incF.owner || "").trim();
-        let incName = String(incF.name || "").trim().toLowerCase();
+      for (let i = 0; i < incomingFarmers.length; i++) {
+        const incF = incomingFarmers[i];
+        if (!incF || typeof incF !== "object") continue;
+        const incOwner = String(incF.owner || "").trim();
+        const incOwnerLower = incOwner.toLowerCase();
+        const incName = String(incF.name || "").trim();
+        const incNameLower = incName.toLowerCase();
 
-        let targetF = adminFarmers.find(f => {
-          let fOwner = String(f.owner || "").trim();
-          if (incOwner && fOwner) return fOwner === incOwner;
-          return incName && String(f.name || "").trim().toLowerCase() === incName;
-        });
+        let targetF = (incOwnerLower && farmerByOwnerMap.get(incOwnerLower)) ||
+                        (incNameLower && farmerByNameMap.get(incNameLower)) || null;
 
         if (!targetF) {
           targetF = {
-            name: incF.name || "Unknown Farmer",
-            owner: incF.owner || "",
+            name: incName || "Unknown Farmer",
+            owner: incOwner,
             sap: incF.sap || "",
             supplierId: incF.supplierId || incF.sap || "",
             supplier: incF.supplier || "",
@@ -986,19 +987,29 @@
             fertilizerHistory: []
           };
           adminFarmers.push(targetF);
+          if (incOwnerLower) farmerByOwnerMap.set(incOwnerLower, targetF);
+          if (incNameLower) farmerByNameMap.set(incNameLower, targetF);
+          changed = true;
         } else {
-          if (incF.cluster && (!targetF.cluster || targetF.cluster === "Unassigned")) targetF.cluster = incF.cluster;
-          if (!targetF.phone && incF.phone) targetF.phone = incF.phone;
-          if (!targetF.supplier && incF.supplier) targetF.supplier = incF.supplier;
-          if (!targetF.supplierId && (incF.supplierId || incF.sap)) targetF.supplierId = incF.supplierId || incF.sap;
+          if (incF.cluster && (!targetF.cluster || targetF.cluster === "Unassigned")) {
+            targetF.cluster = incF.cluster;
+            changed = true;
+          }
+          if (!targetF.phone && incF.phone) { targetF.phone = incF.phone; changed = true; }
+          if (!targetF.supplier && incF.supplier) { targetF.supplier = incF.supplier; changed = true; }
+          if (!targetF.supplierId && (incF.supplierId || incF.sap)) {
+            targetF.supplierId = incF.supplierId || incF.sap;
+            changed = true;
+          }
         }
 
         if (Array.isArray(incF.lands)) {
           if (!Array.isArray(targetF.lands)) targetF.lands = [];
-          incF.lands.forEach(incL => {
-            let lid = String(incL.landId || "").trim();
-            if (!lid) return;
-            let incOld = getOldLandId(incL);
+          for (let j = 0; j < incF.lands.length; j++) {
+            const incL = incF.lands[j];
+            const lid = String(incL.landId || "").trim();
+            if (!lid) continue;
+            const incOld = getOldLandId(incL);
             let tLand = targetF.lands.find(l => String(l.landId || "").trim().toLowerCase() === lid.toLowerCase());
             if (!tLand) {
               tLand = {
@@ -1007,65 +1018,86 @@
                 cluster: incL.cluster || targetF.cluster || "Unassigned",
                 area: parseFloat(incL.area) || 0,
                 plantYear: incL.plantYear || incL.plantationYear || "N/A",
-                history: []
+                history: Array.isArray(incL.history) ? incL.history.map(h => ({
+                  date: normalizeDate(h.date),
+                  acres: parseFloat(h.acres) || 0,
+                  tons: parseFloat(h.tons) || 0,
+                  weightBridge: h.weightBridge || "",
+                  isHarvestDone: Boolean(h.isHarvestDone)
+                })) : []
               };
               targetF.lands.push(tLand);
+              changed = true;
             } else {
-              if (incOld && !tLand.oldLandId) tLand.oldLandId = incOld;
-              if (parseFloat(incL.area) > 0) tLand.area = parseFloat(incL.area);
-              if (incL.plantYear && (!tLand.plantYear || tLand.plantYear === "N/A")) tLand.plantYear = incL.plantYear;
-            }
-
-            if (Array.isArray(incL.history)) {
-              if (!Array.isArray(tLand.history)) tLand.history = [];
-              incL.history.forEach(h => {
-                let dup = tLand.history.some(ex => normalizeDate(ex.date) === normalizeDate(h.date) && parseFloat(ex.tons) === parseFloat(h.tons));
-                if (!dup) {
-                  tLand.history.push({
-                    date: normalizeDate(h.date),
-                    acres: parseFloat(h.acres) || 0,
-                    tons: parseFloat(h.tons) || 0,
-                    weightBridge: h.weightBridge || "",
-                    isHarvestDone: Boolean(h.isHarvestDone)
-                  });
+              if (incOld && !tLand.oldLandId) { tLand.oldLandId = incOld; changed = true; }
+              if (parseFloat(incL.area) > 0 && tLand.area !== parseFloat(incL.area)) {
+                tLand.area = parseFloat(incL.area);
+                changed = true;
+              }
+              if (incL.plantYear && (!tLand.plantYear || tLand.plantYear === "N/A")) {
+                tLand.plantYear = incL.plantYear;
+                changed = true;
+              }
+              if (Array.isArray(incL.history)) {
+                if (!Array.isArray(tLand.history)) tLand.history = [];
+                for (let k = 0; k < incL.history.length; k++) {
+                  const h = incL.history[k];
+                  const hDate = normalizeDate(h.date);
+                  const hTons = parseFloat(h.tons) || 0;
+                  const dup = tLand.history.some(ex => normalizeDate(ex.date) === hDate && (parseFloat(ex.tons) || 0) === hTons);
+                  if (!dup) {
+                    tLand.history.push({
+                      date: hDate,
+                      acres: parseFloat(h.acres) || 0,
+                      tons: hTons,
+                      weightBridge: h.weightBridge || "",
+                      isHarvestDone: Boolean(h.isHarvestDone)
+                    });
+                    changed = true;
+                  }
                 }
-              });
+              }
             }
-          });
+          }
         }
 
         if (Array.isArray(incF.fieldActivities)) {
           if (!Array.isArray(targetF.fieldActivities)) targetF.fieldActivities = [];
-          incF.fieldActivities.forEach(act => {
-            let dupAct = targetF.fieldActivities.some(ex =>
-              normalizeDate(ex.date) === normalizeDate(act.date) &&
+          for (let m = 0; m < incF.fieldActivities.length; m++) {
+            const act = incF.fieldActivities[m];
+            const aDate = normalizeDate(act.date);
+            const dupAct = targetF.fieldActivities.some(ex =>
+              normalizeDate(ex.date) === aDate &&
               (ex.activity || "") === (act.activity || "") &&
               (ex.landId || "") === (act.landId || "") &&
               (ex.oldLandId || "") === (act.oldLandId || "") &&
               (ex.notes || "") === (act.notes || "") &&
               (ex.timeIn || "") === (act.timeIn || "")
             );
-            if (!dupAct) targetF.fieldActivities.push({ ...act, date: normalizeDate(act.date) });
-          });
+            if (!dupAct) {
+              targetF.fieldActivities.push({ ...act, date: aDate });
+              changed = true;
+            }
+          }
         }
-      });
+      }
 
-      try {
-        localStorage.setItem(ADMIN_DATA_KEY, JSON.stringify(adminFarmers));
-      } catch (e) {}
+      return changed;
     }
 
     function mergeClusterSummaryBundle(clusterKey, clusterBundle) {
-      if (!clusterBundle || typeof clusterBundle !== "object") return;
+      if (!clusterBundle || typeof clusterBundle !== "object") return false;
       const clusterName = String(clusterBundle.cluster || clusterKey || "Unassigned").trim() || "Unassigned";
+      let anyChanged = false;
 
       if (Array.isArray(clusterBundle.farmers)) {
-        mergeIntoAdmin(clusterBundle.farmers);
+        if (mergeIntoAdmin(clusterBundle.farmers)) anyChanged = true;
       }
 
       const converted = [];
       if (Array.isArray(clusterBundle.harvesting)) {
-        clusterBundle.harvesting.forEach(h => {
+        for (let i = 0; i < clusterBundle.harvesting.length; i++) {
+          const h = clusterBundle.harvesting[i];
           converted.push({
             name: h.farmerName || "Unknown Farmer",
             owner: h.ownerId || "",
@@ -1085,11 +1117,12 @@
             }] : [],
             fieldActivities: []
           });
-        });
+        }
       }
 
       if (Array.isArray(clusterBundle.activities)) {
-        clusterBundle.activities.forEach(a => {
+        for (let i = 0; i < clusterBundle.activities.length; i++) {
+          const a = clusterBundle.activities[i];
           converted.push({
             name: a.farmerName || "Unknown Farmer",
             owner: a.ownerId || "",
@@ -1107,47 +1140,77 @@
               runningKms: a.runningKms || ""
             }]
           });
-        });
+        }
       }
 
-      if (converted.length) mergeIntoAdmin(converted);
+      if (converted.length && mergeIntoAdmin(converted)) anyChanged = true;
+      return anyChanged;
+    }
+
+    function persistAdminFarmersDebounced() {
+      try {
+        localStorage.setItem(ADMIN_DATA_KEY, JSON.stringify(adminFarmers));
+      } catch (e) {}
     }
 
     async function autoFetchAllClustersFromCloud(showToast = false) {
-      if (!ADMIN_FIREBASE_DB_URL) return;
+      if (!ADMIN_FIREBASE_DB_URL) return false;
       try {
-        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/clusters.json?t=${Date.now()}`);
-        if (!res.ok) return;
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/clusters.json`);
+        if (!res.ok) return false;
         const allClustersObj = await res.json();
         cachedClustersRaw = allClustersObj && typeof allClustersObj === "object" ? allClustersObj : {};
+        supplierClusterMapCache.clear();
 
         if (!allClustersObj || typeof allClustersObj !== "object") {
           if (showToast) alert("Firebase లో ఇంకా కొత్త డేటా రాలేదు.");
-          return;
+          return false;
         }
 
-        Object.entries(allClustersObj).forEach(([key, bundle]) => {
-          mergeClusterSummaryBundle(key, bundle);
-        });
+        let anyChanged = false;
+        const entries = Object.entries(allClustersObj);
+        for (let i = 0; i < entries.length; i++) {
+          if (mergeClusterSummaryBundle(entries[i][0], entries[i][1])) {
+            anyChanged = true;
+          }
+        }
 
-        populateFilterDropdowns();
-        renderAdminView();
-        await refreshAdminKataAddon(false);
+        if (anyChanged) {
+          persistAdminFarmersDebounced();
+          populateFilterDropdowns();
+          renderAdminView();
+        }
 
         const infoEl = document.getElementById("adminSessionInfo");
         if (infoEl && isAdminAuthenticated) {
           infoEl.innerText = `Admin Cloud Synced • Last synced: ${new Date().toLocaleTimeString()}`;
         }
         if (showToast) alert("అన్ని క్లస్టర్ల డేటా Firebase నుండి సింక్ అయ్యింది!");
+        return anyChanged;
       } catch (e) {
         console.error("Auto cloud fetch error:", e);
+        return false;
       }
     }
 
     async function syncEverythingAdmin(showToast = false) {
-      await autoFetchAllClustersFromCloud(false);
-      await refreshAdminKataAddon(true);
-      if (showToast) alert("Cluster & Weighbridge డేటా సింక్ పూర్తయింది!");
+      if (isSyncingNow) return;
+      isSyncingNow = true;
+      const btn = document.getElementById("btnSyncNow");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Syncing..."; }
+
+      try {
+        const tasks = [autoFetchAllClustersFromCloud(false)];
+        const drawerOpen = document.getElementById("wbSlidePanel")?.classList.contains("open");
+        if (drawerOpen || wbLoadedOnce) {
+          tasks.push(refreshAdminKataAddon(true));
+        }
+        await Promise.all(tasks);
+        if (showToast) alert("Cluster & Weighbridge డేటా సింక్ పూర్తయింది!");
+      } finally {
+        isSyncingNow = false;
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Sync Now"; }
+      }
     }
 
     function collectExistingClusters() {
@@ -1158,23 +1221,26 @@
           if (bundle && typeof bundle === "object") {
             const cName = String(bundle.cluster || cKey || "").trim();
             if (cName) clusters.add(cName);
-            toArraySafe(bundle.farmers).forEach(f => {
-              if (f.cluster) clusters.add(String(f.cluster).trim());
-            });
+            const fList = toArraySafe(bundle.farmers);
+            for (let i = 0; i < fList.length; i++) {
+              if (fList[i].cluster) clusters.add(String(fList[i].cluster).trim());
+            }
           } else if (cKey) {
             clusters.add(String(cKey).trim());
           }
         });
       }
 
-      adminFarmers.forEach(f => {
+      for (let i = 0; i < adminFarmers.length; i++) {
+        const f = adminFarmers[i];
         const fCluster = String(f.cluster || "").trim();
         if (fCluster && fCluster !== "Unassigned") clusters.add(fCluster);
-        (f.lands || []).forEach(l => {
-          const lCluster = String(l.cluster || "").trim();
+        const lands = f.lands || [];
+        for (let j = 0; j < lands.length; j++) {
+          const lCluster = String(lands[j].cluster || "").trim();
           if (lCluster && lCluster !== "Unassigned") clusters.add(lCluster);
-        });
-      });
+        }
+      }
 
       return Array.from(clusters).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     }
@@ -1190,30 +1256,32 @@
       const actTypesSet = new Set(STANDARD_ACTIVITIES);
       const sortedClusters = collectExistingClusters();
 
-      adminFarmers.forEach(f => {
+      for (let i = 0; i < adminFarmers.length; i++) {
+        const f = adminFarmers[i];
         const key = getFarmerKey(f);
         const ownerId = String(f.owner || f.sap || f.supplierId || "").trim();
         const fName = String(f.name || "Unknown Farmer").trim();
         const fCluster = String(f.cluster || "Unassigned").trim() || "Unassigned";
 
-        const label = ownerId ? `${ownerId} — ${fName} (${fCluster})` : `${fName} (${fCluster})`;
         if (!farmerOptionsMap.has(key)) {
+          const label = ownerId ? `${ownerId} — ${fName} (${fCluster})` : `${fName} (${fCluster})`;
           farmerOptionsMap.set(key, { key, label, sortText: `${ownerId} ${fName}`.toLowerCase() });
         }
 
-        (f.fieldActivities || []).forEach(a => {
-          if (a.activity) actTypesSet.add(String(a.activity).trim());
-        });
-      });
+        const acts = f.fieldActivities || [];
+        for (let j = 0; j < acts.length; j++) {
+          if (acts[j].activity) actTypesSet.add(String(acts[j].activity).trim());
+        }
+      }
 
       const sortedFarmers = Array.from(farmerOptionsMap.values()).sort((a, b) => a.sortText.localeCompare(b.sortText));
       fmSel.innerHTML = `<option value="ALL">All Farmers / IDs (${sortedFarmers.length})</option>` +
-        sortedFarmers.map(item => `<option value="${item.key.replace(/"/g, '&quot;')}">${item.label}</option>`).join("");
+        sortedFarmers.map(item => `<option value="${item.key.replace(/"/g, "&quot;")}">${item.label}</option>`).join("");
       if (Array.from(fmSel.options).some(o => o.value === curFarmer)) fmSel.value = curFarmer;
 
       const sortedActs = Array.from(actTypesSet).sort((a, b) => a.localeCompare(b));
       actSel.innerHTML = `<option value="ALL">All Activities (${sortedActs.length})</option>` +
-        sortedActs.map(act => `<option value="${act.replace(/"/g, '&quot;')}">${act}</option>`).join("");
+        sortedActs.map(act => `<option value="${act.replace(/"/g, "&quot;")}">${act}</option>`).join("");
       if (Array.from(actSel.options).some(o => o.value === curAct)) actSel.value = curAct;
 
       renderClusterMultiMenu("admin", sortedClusters);
@@ -1265,10 +1333,10 @@
       const toD = document.getElementById("filterToDate").value;
       const q = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
 
+      const hasClusterFilter = chosenClusters.length > 0;
       const matchesCluster = clVal => {
-        const clean = String(clVal || "Unassigned").trim().toLowerCase();
-        if (chosenClusters.length && !chosenClusters.includes(clean)) return false;
-        return true;
+        if (!hasClusterFilter) return true;
+        return chosenClusters.includes(String(clVal || "Unassigned").trim().toLowerCase());
       };
 
       const activityRows = [];
@@ -1278,110 +1346,109 @@
       for (let i = 0; i < adminFarmers.length; i++) {
         const f = adminFarmers[i];
         const fKey = getFarmerKey(f);
-        const fCluster = (f.cluster || "Unassigned").trim() || "Unassigned";
-        const firstLand = (f.lands && f.lands.length) ? f.lands[0] : null;
-
         if (selFarmerKey !== "ALL" && fKey !== selFarmerKey) continue;
 
+        const fCluster = (f.cluster || "Unassigned").trim() || "Unassigned";
         const lands = f.lands || [];
+        const firstLand = lands.length ? lands[0] : null;
+        const fActsCount = (f.fieldActivities || []).length;
+
         for (let j = 0; j < lands.length; j++) {
           const l = lands[j];
           const lCluster = (l.cluster || fCluster).trim() || "Unassigned";
           const oldId = getOldLandId(l);
-          const fMatchCluster = matchesCluster(lCluster);
-          const searchBlob = q ? `${f.name} ${f.owner} ${f.phone} ${l.landId} ${oldId} ${lCluster}`.toLowerCase() : "";
-
-          if (fMatchCluster && (!q || searchBlob.includes(q))) {
-            farmerRows.push({
-              farmerKey: fKey,
-              cluster: lCluster,
-              ownerId: f.owner || "-",
-              farmerName: f.name || "-",
-              phone: f.phone || "-",
-              landId: l.landId || "-",
-              oldLandId: oldId || "-",
-              plantYear: l.plantYear || "N/A",
-              acres: parseFloat(l.area) || 0,
-              harvestCount: (l.history || []).length,
-              activityCount: (f.fieldActivities || []).length
-            });
-          }
-
           const hist = l.history || [];
-          for (let k = 0; k < hist.length; k++) {
-            const h = hist[k];
-            const hDate = normalizeDate(h.date);
-            if (!matchesCluster(lCluster)) continue;
-            if (fromD && hDate < fromD) continue;
-            if (toD && hDate > toD) continue;
-            if (q) {
-              const blob = `${hDate} ${lCluster} ${f.name} ${f.owner} ${l.landId} ${oldId} ${h.weightBridge || ""}`.toLowerCase();
-              if (!blob.includes(q)) continue;
+
+          if (matchesCluster(lCluster)) {
+            if (!q || `${f.name} ${f.owner} ${f.phone} ${l.landId} ${oldId} ${lCluster}`.toLowerCase().includes(q)) {
+              farmerRows.push({
+                farmerKey: fKey,
+                cluster: lCluster,
+                ownerId: f.owner || "-",
+                farmerName: f.name || "-",
+                phone: f.phone || "-",
+                landId: l.landId || "-",
+                oldLandId: oldId || "-",
+                plantYear: l.plantYear || "N/A",
+                acres: parseFloat(l.area) || 0,
+                harvestCount: hist.length,
+                activityCount: fActsCount
+              });
             }
 
-            harvestRows.push({
-              recordType: "Harvest",
-              date: hDate,
-              cluster: lCluster,
-              faName: "-",
-              ownerId: f.owner || "-",
-              farmerName: f.name || "-",
-              landId: l.landId || "-",
-              oldLandId: oldId || "-",
-              activity: "Harvesting",
-              acres: parseFloat(h.acres) || parseFloat(l.area) || 0,
-              tons: parseFloat(h.tons) || 0,
-              cc: h.weightBridge || "-",
-              details: `Harvest: ${parseFloat(h.tons) || 0} T • Acres: ${parseFloat(h.acres) || parseFloat(l.area) || 0}`,
-              remarks: `CC: ${h.weightBridge || "-"}`,
-              timeIn: "-",
-              timeOut: "-",
-              kms: "-"
-            });
+            for (let k = 0; k < hist.length; k++) {
+              const h = hist[k];
+              const hDate = normalizeDate(h.date);
+              if (fromD && hDate < fromD) continue;
+              if (toD && hDate > toD) continue;
+              if (q && !`${hDate} ${lCluster} ${f.name} ${f.owner} ${l.landId} ${oldId} ${h.weightBridge || ""}`.toLowerCase().includes(q)) {
+                continue;
+              }
+              const hAcres = parseFloat(h.acres) || parseFloat(l.area) || 0;
+              const hTons = parseFloat(h.tons) || 0;
+              harvestRows.push({
+                recordType: "Harvest",
+                date: hDate,
+                cluster: lCluster,
+                faName: "-",
+                ownerId: f.owner || "-",
+                farmerName: f.name || "-",
+                landId: l.landId || "-",
+                oldLandId: oldId || "-",
+                activity: "Harvesting",
+                acres: hAcres,
+                tons: hTons,
+                cc: h.weightBridge || "-",
+                details: `Harvest: ${hTons} T • Acres: ${hAcres}`,
+                remarks: `CC: ${h.weightBridge || "-"}`,
+                timeIn: "-",
+                timeOut: "-",
+                kms: "-"
+              });
+            }
           }
         }
 
-        const acts = f.fieldActivities || [];
-        for (let m = 0; m < acts.length; m++) {
-          const act = acts[m];
-          const aDate = normalizeDate(act.date);
-          const aCluster = fCluster;
-          const faName = (act.faName || "Unspecified").trim();
-          const actName = (act.activity || "Unspecified").trim();
-          const matchedLand = (f.lands || []).find(l => String(l.landId || "").toLowerCase() === String(act.landId || "").toLowerCase()) || firstLand;
-          const resolvedLandId = act.landId || (matchedLand ? matchedLand.landId : "-");
-          const resolvedOldId = act.oldLandId || (matchedLand ? getOldLandId(matchedLand) : "-");
+        if (matchesCluster(fCluster)) {
+          const acts = f.fieldActivities || [];
+          for (let m = 0; m < acts.length; m++) {
+            const act = acts[m];
+            const actName = (act.activity || "Unspecified").trim();
+            if (selActType !== "ALL" && actName !== selActType) continue;
+            const aDate = normalizeDate(act.date);
+            if (fromD && aDate < fromD) continue;
+            if (toD && aDate > toD) continue;
 
-          if (!matchesCluster(aCluster)) continue;
-          if (selActType !== "ALL" && actName !== selActType) continue;
-          if (fromD && aDate < fromD) continue;
-          if (toD && aDate > toD) continue;
+            const faName = (act.faName || "Unspecified").trim();
+            const matchedLand = lands.find(l => String(l.landId || "").toLowerCase() === String(act.landId || "").toLowerCase()) || firstLand;
+            const resolvedLandId = act.landId || (matchedLand ? matchedLand.landId : "-");
+            const resolvedOldId = act.oldLandId || (matchedLand ? getOldLandId(matchedLand) : "-");
+            const detailsStr = formatActivityDetails(act);
 
-          const detailsStr = formatActivityDetails(act);
-          if (q) {
-            const blob = `${aDate} ${aCluster} ${faName} ${f.name} ${f.owner} ${resolvedLandId} ${resolvedOldId} ${actName} ${act.notes || ""} ${detailsStr}`.toLowerCase();
-            if (!blob.includes(q)) continue;
+            if (q && !`${aDate} ${fCluster} ${faName} ${f.name} ${f.owner} ${resolvedLandId} ${resolvedOldId} ${actName} ${act.notes || ""} ${detailsStr}`.toLowerCase().includes(q)) {
+              continue;
+            }
+
+            activityRows.push({
+              recordType: "Activity",
+              date: aDate,
+              cluster: fCluster,
+              faName,
+              ownerId: act.ownerId || f.owner || "-",
+              farmerName: f.name || "-",
+              landId: resolvedLandId || "-",
+              oldLandId: resolvedOldId || "-",
+              activity: actName,
+              acres: parseFloat(act.extentAcres) || 0,
+              tons: parseFloat(act.estTons) || 0,
+              cc: "-",
+              details: detailsStr || actName,
+              remarks: act.notes || "-",
+              timeIn: act.timeIn || "-",
+              timeOut: act.timeOut || "-",
+              kms: act.runningKms || "-"
+            });
           }
-
-          activityRows.push({
-            recordType: "Activity",
-            date: aDate,
-            cluster: aCluster,
-            faName,
-            ownerId: act.ownerId || f.owner || "-",
-            farmerName: f.name || "-",
-            landId: resolvedLandId || "-",
-            oldLandId: resolvedOldId || "-",
-            activity: actName,
-            acres: parseFloat(act.extentAcres) || 0,
-            tons: parseFloat(act.estTons) || 0,
-            cc: "-",
-            details: detailsStr || actName,
-            remarks: act.notes || "-",
-            timeIn: act.timeIn || "-",
-            timeOut: act.timeOut || "-",
-            kms: act.runningKms || "-"
-          });
         }
       }
 
@@ -1403,36 +1470,64 @@
       }
 
       const fObj = adminFarmers.find(f => getFarmerKey(f) === selFarmerKey);
-      const totalHarvestTons = harvestRows.reduce((s, r) => s + (parseFloat(r.tons) || 0), 0);
-      const totalAcres = farmerRows.reduce((s, r) => s + (parseFloat(r.acres) || 0), 0);
+      let totalHarvestTons = 0;
+      for (let i = 0; i < harvestRows.length; i++) totalHarvestTons += (parseFloat(harvestRows[i].tons) || 0);
+      let totalAcres = 0;
+      for (let i = 0; i < farmerRows.length; i++) totalAcres += (parseFloat(farmerRows[i].acres) || 0);
 
       banner.style.display = "block";
-      banner.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <div style="font-size:15px; font-weight:800; color:#065f46;">
-              👨‍🌾 ${fObj ? fObj.name : "Farmer"}
-              <span style="font-size:12px; font-weight:700; color:#047857;">(Owner ID: ${fObj && fObj.owner ? fObj.owner : "-"} • Cluster: ${fObj && fObj.cluster ? fObj.cluster : "-"})</span>
-            </div>
-            <div style="font-size:12.5px; color:#1f2937; margin-top:4px;">
-              Lands: <strong>${farmerRows.length}</strong> (${totalAcres.toFixed(2)} Ac) •
-              Harvester Entries: <strong>${harvestRows.length}</strong> (<strong>${totalHarvestTons.toFixed(2)} T</strong>) •
-              Field Activities: <strong>${activityRows.length}</strong>
-            </div>
+      banner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-size:15px; font-weight:800; color:#065f46;">
+            👨‍🌾 ${fObj ? fObj.name : "Farmer"}
+            <span style="font-size:12px; font-weight:700; color:#047857;">(Owner ID: ${fObj && fObj.owner ? fObj.owner : "-"} • Cluster: ${fObj && fObj.cluster ? fObj.cluster : "-"})</span>
           </div>
-          <button class="btn btn-outline" onclick="document.getElementById('filterFarmer').value='ALL'; renderAdminView();">Show All Farmers</button>
+          <div style="font-size:12.5px; color:#1f2937; margin-top:4px;">
+            Lands: <strong>${farmerRows.length}</strong> (${totalAcres.toFixed(2)} Ac) •
+            Harvester Entries: <strong>${harvestRows.length}</strong> (<strong>${totalHarvestTons.toFixed(2)} T</strong>) •
+            Field Activities: <strong>${activityRows.length}</strong>
+          </div>
         </div>
-      `;
+        <button class="btn btn-outline" onclick="document.getElementById('filterFarmer').value='ALL'; renderAdminView();">Show All Farmers</button>
+      </div>`;
     }
 
     function renderAdminView() {
       const { activityRows, harvestRows, farmerRows, combinedRows } = getFilteredRecords();
       renderFarmerFocusBanner(activityRows, harvestRows, farmerRows);
 
-      const uniqueClusters = new Set(farmerRows.map(r => r.cluster));
-      const uniqueFarmers = new Set(farmerRows.map(r => `${r.ownerId}__${r.farmerName}`));
-      const totalAcres = farmerRows.reduce((s, r) => s + (parseFloat(r.acres) || 0), 0);
-      const totalTons = harvestRows.reduce((s, r) => s + (parseFloat(r.tons) || 0), 0);
+      const uniqueClusters = new Set();
+      const uniqueFarmers = new Set();
+      const clusterMap = new Map();
+      let totalAcres = 0;
+      let totalTons = 0;
+
+      const ensureClusterCard = cl => {
+        if (!clusterMap.has(cl)) clusterMap.set(cl, { cluster: cl, lands: 0, acres: 0, acts: 0, tons: 0 });
+        return clusterMap.get(cl);
+      };
+
+      for (let i = 0; i < farmerRows.length; i++) {
+        const r = farmerRows[i];
+        uniqueClusters.add(r.cluster);
+        uniqueFarmers.add(`${r.ownerId}__${r.farmerName}`);
+        const ac = parseFloat(r.acres) || 0;
+        totalAcres += ac;
+        const c = ensureClusterCard(r.cluster);
+        c.lands++;
+        c.acres += ac;
+      }
+
+      for (let i = 0; i < activityRows.length; i++) {
+        ensureClusterCard(activityRows[i].cluster).acts++;
+      }
+
+      for (let i = 0; i < harvestRows.length; i++) {
+        const h = harvestRows[i];
+        const tn = parseFloat(h.tons) || 0;
+        totalTons += tn;
+        ensureClusterCard(h.cluster).tons += tn;
+      }
 
       document.getElementById("kpiClusters").innerText = uniqueClusters.size;
       document.getElementById("kpiFarmers").innerText = uniqueFarmers.size;
@@ -1441,34 +1536,16 @@
       document.getElementById("kpiTons").innerText = totalTons.toFixed(2);
       document.getElementById("kpiActivities").innerText = activityRows.length;
 
-      const clusterMap = new Map();
-      farmerRows.forEach(r => {
-        if (!clusterMap.has(r.cluster)) clusterMap.set(r.cluster, { cluster: r.cluster, lands: 0, acres: 0, acts: 0, tons: 0 });
-        const c = clusterMap.get(r.cluster);
-        c.lands++;
-        c.acres += r.acres;
-      });
-      activityRows.forEach(a => {
-        if (!clusterMap.has(a.cluster)) clusterMap.set(a.cluster, { cluster: a.cluster, lands: 0, acres: 0, acts: 0, tons: 0 });
-        clusterMap.get(a.cluster).acts++;
-      });
-      harvestRows.forEach(h => {
-        if (!clusterMap.has(h.cluster)) clusterMap.set(h.cluster, { cluster: h.cluster, lands: 0, acres: 0, acts: 0, tons: 0 });
-        clusterMap.get(h.cluster).tons += h.tons;
-      });
-
-      const cardsDiv = document.getElementById("clusterSummaryCards");
-      cardsDiv.innerHTML = Array.from(clusterMap.values()).sort((a,b) => a.cluster.localeCompare(b.cluster, undefined, { numeric: true })).map(c => `
-        <div class="c-card" onclick="setSingleClusterFilter('${c.cluster.replace(/'/g,"\\'")}');">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="badge-cluster">Cluster: ${c.cluster}</span>
-            <strong style="font-size:13px; color:#0f766e;">${c.tons.toFixed(2)} T</strong>
-          </div>
-          <div style="margin-top:8px; font-size:12px; color:#334155;">
-            Plots: <strong>${c.lands}</strong> (${c.acres.toFixed(2)} Ac) • Activities: <strong>${c.acts}</strong>
-          </div>
+      const sortedCards = Array.from(clusterMap.values()).sort((a, b) => a.cluster.localeCompare(b.cluster, undefined, { numeric: true }));
+      document.getElementById("clusterSummaryCards").innerHTML = sortedCards.map(c => `<div class="c-card" onclick="setSingleClusterFilter('${c.cluster.replace(/'/g, "\\'")}');">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge-cluster">Cluster: ${c.cluster}</span>
+          <strong style="font-size:13px; color:#0f766e;">${c.tons.toFixed(2)} T</strong>
         </div>
-      `).join("");
+        <div style="margin-top:8px; font-size:12px; color:#334155;">
+          Plots: <strong>${c.lands}</strong> (${c.acres.toFixed(2)} Ac) • Activities: <strong>${c.acts}</strong>
+        </div>
+      </div>`).join("");
 
       const panel = document.getElementById("adminTablePanel");
 
@@ -1481,99 +1558,83 @@
         const noteHtml = combinedRows.length > MAX_DISPLAY_ROWS
           ? `<div style="margin-bottom:8px; font-size:12px; color:#0f766e; font-weight:700;">మొత్తం ${combinedRows.length} రికార్డులలో వేగం కోసం మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము (మొత్తం డేటా కోసం Export Excel నొక్కండి).</div>`
           : "";
-        panel.innerHTML = noteHtml + `
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Date</th><th>Type</th><th>Farmer / ID</th><th>Cluster</th>
-                <th>Land ID / Old ID</th><th>Activity / Harvest Details</th><th>Remarks / CC</th><th>FA / Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sliceRows.map((r, i) => {
-                const isHarvest = r.recordType === "Harvest";
-                return `
-                  <tr>
-                    <td>${i + 1}</td>
-                    <td><strong>${r.date || "-"}</strong></td>
-                    <td>
-                      <span class="badge-act" style="${isHarvest ? 'background:#dcfce7; color:#166534; border-color:#86efac;' : ''}">
-                        ${isHarvest ? '🌴 Harvester' : '📋 Activity'}
-                      </span>
-                    </td>
-                    <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
-                    <td><span class="badge-cluster">${r.cluster}</span></td>
-                    <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
-                    <td>
-                      <strong>${r.activity}</strong><br>
-                      <span style="color:#334155; font-size:11.5px;">${r.details}</span>
-                    </td>
-                    <td>${r.remarks}</td>
-                    <td>FA: <strong>${r.faName}</strong><br><span style="color:#64748b; font-size:11px;">In: ${r.timeIn} • Out: ${r.timeOut}</span></td>
-                  </tr>
-                `;
-              }).join("")}
-            </tbody>
-          </table>`;
+        panel.innerHTML = noteHtml + `<table>
+          <thead>
+            <tr>
+              <th>#</th><th>Date</th><th>Type</th><th>Farmer / ID</th><th>Cluster</th>
+              <th>Land ID / Old ID</th><th>Activity / Harvest Details</th><th>Remarks / CC</th><th>FA / Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sliceRows.map((r, i) => {
+              const isHarvest = r.recordType === "Harvest";
+              return `<tr>
+                <td>${i + 1}</td>
+                <td><strong>${r.date || "-"}</strong></td>
+                <td><span class="badge-act" style="${isHarvest ? "background:#dcfce7; color:#166534; border-color:#86efac;" : ""}">${isHarvest ? "🌴 Harvester" : "📋 Activity"}</span></td>
+                <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
+                <td><span class="badge-cluster">${r.cluster}</span></td>
+                <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
+                <td><strong>${r.activity}</strong><br><span style="color:#334155; font-size:11.5px;">${r.details}</span></td>
+                <td>${r.remarks}</td>
+                <td>FA: <strong>${r.faName}</strong><br><span style="color:#64748b; font-size:11px;">In: ${r.timeIn} • Out: ${r.timeOut}</span></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
       } else if (activeAdminTab === "activities") {
         if (!activityRows.length) {
           panel.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px;">ఎంచుకున్న ఫిల్టర్‌లో యాక్టివిటీలు లేవు.</div>`;
           return;
         }
         const sliceRows = activityRows.slice(0, MAX_DISPLAY_ROWS);
-        panel.innerHTML = `
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Date</th><th>Cluster</th><th>FA Name</th><th>Farmer</th>
-                <th>Land ID / Old ID</th><th>Activity</th><th>Remarks</th><th>Time / Kms</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sliceRows.map((r, i) => `
-                <tr>
-                  <td>${i + 1}</td>
-                  <td>${r.date}</td>
-                  <td><span class="badge-cluster">${r.cluster}</span></td>
-                  <td><strong>${r.faName}</strong></td>
-                  <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
-                  <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
-                  <td><span class="badge-act">${r.activity}</span><br><span style="color:#475569; font-size:11.5px; margin-top:3px; display:inline-block;">${r.details}</span></td>
-                  <td>${r.remarks}</td>
-                  <td>In: ${r.timeIn}<br>Out: ${r.timeOut}<br>Kms: ${r.kms}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        panel.innerHTML = `<table>
+          <thead>
+            <tr>
+              <th>#</th><th>Date</th><th>Cluster</th><th>FA Name</th><th>Farmer</th>
+              <th>Land ID / Old ID</th><th>Activity</th><th>Remarks</th><th>Time / Kms</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sliceRows.map((r, i) => `<tr>
+              <td>${i + 1}</td>
+              <td>${r.date}</td>
+              <td><span class="badge-cluster">${r.cluster}</span></td>
+              <td><strong>${r.faName}</strong></td>
+              <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
+              <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
+              <td><span class="badge-act">${r.activity}</span><br><span style="color:#475569; font-size:11.5px; margin-top:3px; display:inline-block;">${r.details}</span></td>
+              <td>${r.remarks}</td>
+              <td>In: ${r.timeIn}<br>Out: ${r.timeOut}<br>Kms: ${r.kms}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
       } else if (activeAdminTab === "harvests") {
         if (!harvestRows.length) {
           panel.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px;">ఎంచుకున్న ఫిల్టర్‌లో హార్వెస్ట్ రికార్డులు లేవు.</div>`;
           return;
         }
         const sliceRows = harvestRows.slice(0, MAX_DISPLAY_ROWS);
-        panel.innerHTML = `
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Date</th><th>Cluster</th><th>Farmer</th><th>Land ID / Old ID</th>
-                <th>Acres</th><th>Tons</th><th>CC</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sliceRows.map((r, i) => `
-                <tr>
-                  <td>${i + 1}</td>
-                  <td>${r.date}</td>
-                  <td><span class="badge-cluster">${r.cluster}</span></td>
-                  <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
-                  <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
-                  <td>${r.acres}</td>
-                  <td><strong style="color:#15803d;">${r.tons.toFixed(2)} T</strong></td>
-                  <td>${r.cc}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        panel.innerHTML = `<table>
+          <thead>
+            <tr>
+              <th>#</th><th>Date</th><th>Cluster</th><th>Farmer</th><th>Land ID / Old ID</th>
+              <th>Acres</th><th>Tons</th><th>CC</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sliceRows.map((r, i) => `<tr>
+              <td>${i + 1}</td>
+              <td>${r.date}</td>
+              <td><span class="badge-cluster">${r.cluster}</span></td>
+              <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
+              <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
+              <td>${r.acres}</td>
+              <td><strong style="color:#15803d;">${r.tons.toFixed(2)} T</strong></td>
+              <td>${r.cc}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
       } else {
         if (!farmerRows.length) {
           panel.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px;">రైతుల/తోటల వివరాలు లేవు.</div>`;
@@ -1583,33 +1644,30 @@
         const noteHtml = farmerRows.length > MAX_DISPLAY_ROWS
           ? `<div style="margin-bottom:8px; font-size:12px; color:#0f766e; font-weight:700;">మొత్తం ${farmerRows.length} ప్లాట్లలో వేగం కోసం మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము (మొత్తం డేటా కోసం Export Excel నొక్కండి).</div>`
           : "";
-        panel.innerHTML = noteHtml + `
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Cluster</th><th>Farmer</th><th>Phone</th><th>Land ID</th>
-                <th>Old Land ID</th><th>Plant Year</th><th>Acres</th><th>Harvests / Acts</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sliceRows.map((r, i) => `
-                <tr>
-                  <td>${i + 1}</td>
-                  <td><span class="badge-cluster">${r.cluster}</span></td>
-                  <td>
-                    <a href="javascript:void(0)" onclick="selectFarmerFromView('${r.farmerKey.replace(/'/g, "\\'")}')" style="font-weight:700; color:#0f766e; text-decoration:underline;">${r.farmerName}</a>
-                    <br><span style="color:#64748b;">ID: ${r.ownerId}</span>
-                  </td>
-                  <td>${r.phone}</td>
-                  <td><strong>${r.landId}</strong></td>
-                  <td><span class="badge-old">${r.oldLandId}</span></td>
-                  <td>${r.plantYear}</td>
-                  <td>${r.acres}</td>
-                  <td>H: ${r.harvestCount} • A: ${r.activityCount}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>`;
+        panel.innerHTML = noteHtml + `<table>
+          <thead>
+            <tr>
+              <th>#</th><th>Cluster</th><th>Farmer</th><th>Phone</th><th>Land ID</th>
+              <th>Old Land ID</th><th>Plant Year</th><th>Acres</th><th>Harvests / Acts</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sliceRows.map((r, i) => `<tr>
+              <td>${i + 1}</td>
+              <td><span class="badge-cluster">${r.cluster}</span></td>
+              <td>
+                <a href="javascript:void(0)" onclick="selectFarmerFromView('${r.farmerKey.replace(/'/g, "\\'")}')" style="font-weight:700; color:#0f766e; text-decoration:underline;">${r.farmerName}</a>
+                <br><span style="color:#64748b;">ID: ${r.ownerId}</span>
+              </td>
+              <td>${r.phone}</td>
+              <td><strong>${r.landId}</strong></td>
+              <td><span class="badge-old">${r.oldLandId}</span></td>
+              <td>${r.plantYear}</td>
+              <td>${r.acres}</td>
+              <td>H: ${r.harvestCount} • A: ${r.activityCount}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
       }
     }
 
@@ -1623,70 +1681,78 @@
       const ws = XLSX.utils.json_to_sheet(combinedRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Farmer_History_Report");
-      XLSX.writeFile(wb, `Admin_Farmer_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+      XLSX.writeFile(wb, `Admin_Farmer_Report_${getLocalTodayIso()}.xlsx`);
     }
 
     function buildSupplierClusterMap(clustersObj) {
+      if (supplierClusterMapCache.size > 0) return supplierClusterMapCache;
       const supClusterMap = new Map();
-      if (!clustersObj || typeof clustersObj !== "object") return supClusterMap;
 
-      Object.entries(clustersObj).forEach(([cKey, bundle]) => {
-        if (!bundle || typeof bundle !== "object") return;
-        const cName = String(bundle.cluster || cKey || "").trim();
-        toArraySafe(bundle.farmers).forEach(f => {
-          const sup = String(f.supplierId || f.suppId || f.sapId || f.ownerId || f.owner || "").trim().toLowerCase();
-          const fCluster = String(f.cluster || cName || "").trim();
-          if (sup && fCluster) supClusterMap.set(sup, fCluster);
+      if (clustersObj && typeof clustersObj === "object") {
+        Object.entries(clustersObj).forEach(([cKey, bundle]) => {
+          if (!bundle || typeof bundle !== "object") return;
+          const cName = String(bundle.cluster || cKey || "").trim();
+          const fList = toArraySafe(bundle.farmers);
+          for (let i = 0; i < fList.length; i++) {
+            const f = fList[i];
+            const sup = String(f.supplierId || f.suppId || f.sapId || f.ownerId || f.owner || "").trim().toLowerCase();
+            const fCluster = String(f.cluster || cName || "").trim();
+            if (sup && fCluster) supClusterMap.set(sup, fCluster);
+          }
         });
-      });
+      }
 
-      adminFarmers.forEach(f => {
+      for (let i = 0; i < adminFarmers.length; i++) {
+        const f = adminFarmers[i];
         const sup = String(f.owner || f.sap || f.supplierId || "").trim().toLowerCase();
         const fCluster = String(f.cluster || "").trim();
         if (sup && fCluster && fCluster !== "Unassigned" && !supClusterMap.has(sup)) {
           supClusterMap.set(sup, fCluster);
         }
-      });
+      }
 
+      supplierClusterMapCache = supClusterMap;
       return supClusterMap;
     }
 
     function getWbFilterOptions(slips, linked) {
       const map = new Map();
-
-      DEFAULT_20_WB_LABELS.forEach(([id, label]) => {
-        map.set(id.toLowerCase(), label);
-      });
+      for (let i = 0; i < DEFAULT_20_WB_LABELS.length; i++) {
+        map.set(DEFAULT_20_WB_LABELS[i][0].toLowerCase(), DEFAULT_20_WB_LABELS[i][1]);
+      }
 
       try {
         const savedCreds = JSON.parse(localStorage.getItem(WB_CREDS_KEY) || "[]");
         if (Array.isArray(savedCreds)) {
-          savedCreds.forEach(w => {
+          for (let i = 0; i < savedCreds.length; i++) {
+            const w = savedCreds[i];
             const id = String(w.loginId || "").trim();
             if (id) map.set(id.toLowerCase(), `${w.ccName || id} (${w.code || ""} • ${w.sapCode || ""})`);
-          });
+          }
         }
       } catch (e) {}
 
-      [...slips, ...linked].forEach(item => {
+      const allItems = [...slips, ...linked];
+      for (let i = 0; i < allItems.length; i++) {
+        const item = allItems[i];
         const rawId = String(item.wbLoginId || item.ccName || "").trim();
         if (rawId && !map.has(rawId.toLowerCase())) {
           map.set(rawId.toLowerCase(), `${item.ccName || rawId}${item.sapCode ? " • " + item.sapCode : ""}`);
         }
-      });
+      }
 
       return Array.from(map.entries());
     }
 
     function getClusterSelectorOptions(slips, linked, supClusterMap) {
       const set = new Set(collectExistingClusters());
-
-      [...slips, ...linked].forEach(item => {
+      const allItems = [...slips, ...linked];
+      for (let i = 0; i < allItems.length; i++) {
+        const item = allItems[i];
         const sup = String(item.supplierId || item.sapId || item.ownerId || "").trim().toLowerCase();
         const cl = String(item.cluster || supClusterMap.get(sup) || "").trim();
         if (cl && cl !== "Unassigned") set.add(cl);
-      });
-
+      }
       return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     }
 
@@ -1697,6 +1763,7 @@
       const chosenClusters = getSelectedClustersList("wb").map(x => x.toLowerCase());
       const fromDate = normalizeDate(document.getElementById("akFromDate")?.value || "");
       const toDate = normalizeDate(document.getElementById("akToDate")?.value || "");
+      const hasClusterFilter = chosenClusters.length > 0;
 
       const matchesFilters = item => {
         if (chosenWb !== "all") {
@@ -1704,17 +1771,14 @@
           const itemCcClean = String(item.ccName || "").replace(/\s+/g, "").trim().toLowerCase();
           if (itemWb !== chosenWb && itemCcClean !== chosenWb) return false;
         }
-
-        if (chosenClusters.length) {
+        if (hasClusterFilter) {
           const sup = String(item.supplierId || item.sapId || item.ownerId || "").trim().toLowerCase();
           const itemCluster = String(item.cluster || supClusterMap.get(sup) || "").trim().toLowerCase();
           if (!itemCluster || !chosenClusters.includes(itemCluster)) return false;
         }
-
         const recDate = resolveRecordDate(item);
         if (fromDate && (!recDate || recDate < fromDate)) return false;
         if (toDate && (!recDate || recDate > toDate)) return false;
-
         return true;
       };
 
@@ -1723,44 +1787,40 @@
 
       let totalTons = 0;
       let totalKg = 0;
-      filteredSlips.forEach(s => {
+      for (let i = 0; i < filteredSlips.length; i++) {
+        const s = filteredSlips[i];
         const t = parseFloat(s.tons) || (parseFloat(s.netKg) ? parseFloat(s.netKg) / 1000 : 0);
         const kg = parseFloat(s.netKg) || Math.round(t * 1000);
         totalTons += t;
         totalKg += kg;
-      });
+      }
 
       let linkedTons = 0;
       let greenCnt = 0;
       let yellowCnt = 0;
       let redCnt = 0;
-
-      filteredLinked.forEach(r => {
+      for (let i = 0; i < filteredLinked.length; i++) {
+        const r = filteredLinked[i];
         linkedTons += parseFloat(r.tons) || 0;
         const st = String(r.colorStatus || "").toLowerCase();
         if (st === "green") greenCnt++;
         else if (st === "yellow") yellowCnt++;
         else redCnt++;
-      });
+      }
 
       const totalLinkedCnt = filteredLinked.length;
       const greenPct = totalLinkedCnt ? ((greenCnt / totalLinkedCnt) * 100).toFixed(1) : "0.0";
       const yellowPct = totalLinkedCnt ? ((yellowCnt / totalLinkedCnt) * 100).toFixed(1) : "0.0";
       const redPct = totalLinkedCnt ? ((redCnt / totalLinkedCnt) * 100).toFixed(1) : "0.0";
 
-      const dateText = fromDate || toDate
-        ? `${fromDate || "Start"} నుండి ${toDate || "End"} వరకు`
-        : "అన్ని తేదీలు (All Dates)";
+      const dateText = (fromDate || toDate) ? `${fromDate || "Start"} నుండి ${toDate || "End"} వరకు` : "అన్ని తేదీలు (All Dates)";
       const rawClList = getSelectedClustersList("wb");
       const clText = rawClList.length ? `Clusters: ${rawClList.join(", ")}` : "All Clusters";
       const wbText = chosenWb === "all" ? "All Weighbridges" : (document.getElementById("akWbFilterSelect")?.selectedOptions?.[0]?.text || chosenWb);
 
       const bannerEl = document.getElementById("akDayFruitBanner");
       if (bannerEl) {
-        bannerEl.innerHTML =
-          `📅 ${dateText} • 🌿 ${clText} • ⚖️ ${wbText} — ` +
-          `వచ్చిన Fruit: <strong>${totalTons.toFixed(3)} T (${totalKg.toFixed(0)} KG)</strong> • ` +
-          `Slips: <strong>${filteredSlips.length}</strong> • FA Linked: <strong>${totalLinkedCnt}</strong>`;
+        bannerEl.innerHTML = `📅 ${dateText} • 🌿 ${clText} • ⚖️ ${wbText} — వచ్చిన Fruit: <strong>${totalTons.toFixed(3)} T (${totalKg.toFixed(0)} KG)</strong> • Slips: <strong>${filteredSlips.length}</strong> • FA Linked: <strong>${totalLinkedCnt}</strong>`;
       }
 
       document.getElementById("akTotalTons").textContent = `${totalTons.toFixed(3)} T`;
@@ -1776,56 +1836,48 @@
       if (!filteredLinked.length) {
         linkedTbody.innerHTML = `<tr><td colspan="11">ఎంచుకున్న Cluster / Weighbridge / Date కి FA Link డేటా లేదు.</td></tr>`;
       } else {
-        linkedTbody.innerHTML = filteredLinked
-          .sort((a, b) => (b.linkedAt || 0) - (a.linkedAt || 0))
-          .map(r => {
-            const sup = r.supplierId || "-";
-            const clLabel = r.cluster || supClusterMap.get(String(sup).toLowerCase()) || "-";
-            const dStr = resolveRecordDate(r) || "-";
-            const cls = r.colorStatus === "green" ? "ak-green" : r.colorStatus === "yellow" ? "ak-yellow" : "ak-red";
-            return `
-              <tr>
-                <td>${dStr}</td>
-                <td><strong>${sup}</strong></td>
-                <td>${r.farmerName || "-"}</td>
-                <td>${clLabel}</td>
-                <td><strong>${Number(r.tons || 0).toFixed(3)} T</strong> (${r.netKg || 0} KG)</td>
-                <td>${r.unripeBunches ?? 0}</td>
-                <td>${r.underRipeBunches ?? 0}</td>
-                <td>${r.wasteBunches ?? 0}</td>
-                <td>${r.longSticks ?? 0}</td>
-                <td>${r.ccName || r.wbLoginId || ""} (${r.sapCode || ""})</td>
-                <td><span class="ak-badge ${cls}">${r.statusLabel || (r.colorStatus || "RED").toUpperCase()}</span></td>
-              </tr>
-            `;
-          })
-          .join("");
+        const sortedLinked = filteredLinked.slice().sort((a, b) => (b.linkedAt || 0) - (a.linkedAt || 0)).slice(0, MAX_DISPLAY_ROWS);
+        linkedTbody.innerHTML = sortedLinked.map(r => {
+          const sup = r.supplierId || "-";
+          const clLabel = r.cluster || supClusterMap.get(String(sup).toLowerCase()) || "-";
+          const dStr = resolveRecordDate(r) || "-";
+          const cls = r.colorStatus === "green" ? "ak-green" : r.colorStatus === "yellow" ? "ak-yellow" : "ak-red";
+          return `<tr>
+            <td>${dStr}</td>
+            <td><strong>${sup}</strong></td>
+            <td>${r.farmerName || "-"}</td>
+            <td>${clLabel}</td>
+            <td><strong>${Number(r.tons || 0).toFixed(3)} T</strong> (${r.netKg || 0} KG)</td>
+            <td>${r.unripeBunches ?? 0}</td>
+            <td>${r.underRipeBunches ?? 0}</td>
+            <td>${r.wasteBunches ?? 0}</td>
+            <td>${r.longSticks ?? 0}</td>
+            <td>${r.ccName || r.wbLoginId || ""} (${r.sapCode || ""})</td>
+            <td><span class="ak-badge ${cls}">${r.statusLabel || (r.colorStatus || "RED").toUpperCase()}</span></td>
+          </tr>`;
+        }).join("");
       }
 
       const allKataTbody = document.getElementById("akAllKataTbody");
       if (!filteredSlips.length) {
         allKataTbody.innerHTML = `<tr><td colspan="6">ఎంచుకున్న Cluster / Weighbridge / Date కి Fruit slips లేవు.</td></tr>`;
       } else {
-        allKataTbody.innerHTML = filteredSlips
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-          .map(s => {
-            const sup = s.supplierId || s.sapId || s.ownerId || "-";
-            const clLabel = s.cluster || supClusterMap.get(String(sup).toLowerCase()) || "-";
-            const dStr = resolveRecordDate(s) || "-";
-            const t = parseFloat(s.tons) || (parseFloat(s.netKg) ? parseFloat(s.netKg) / 1000 : 0);
-            const kg = parseFloat(s.netKg) || Math.round(t * 1000);
-            return `
-              <tr>
-                <td>${dStr}</td>
-                <td><strong>${sup}</strong></td>
-                <td>${s.farmerName || "-"}</td>
-                <td>${clLabel}</td>
-                <td><strong>${t.toFixed(3)} T</strong> (${kg.toFixed(0)} KG)</td>
-                <td>${s.ccName || s.wbLoginId || ""} (${s.sapCode || ""})</td>
-              </tr>
-            `;
-          })
-          .join("");
+        const sortedSlips = filteredSlips.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, MAX_DISPLAY_ROWS);
+        allKataTbody.innerHTML = sortedSlips.map(s => {
+          const sup = s.supplierId || s.sapId || s.ownerId || "-";
+          const clLabel = s.cluster || supClusterMap.get(String(sup).toLowerCase()) || "-";
+          const dStr = resolveRecordDate(s) || "-";
+          const t = parseFloat(s.tons) || (parseFloat(s.netKg) ? parseFloat(s.netKg) / 1000 : 0);
+          const kg = parseFloat(s.netKg) || Math.round(t * 1000);
+          return `<tr>
+            <td>${dStr}</td>
+            <td><strong>${sup}</strong></td>
+            <td>${s.farmerName || "-"}</td>
+            <td>${clLabel}</td>
+            <td><strong>${t.toFixed(3)} T</strong> (${kg.toFixed(0)} KG)</td>
+            <td>${s.ccName || s.wbLoginId || ""} (${s.sapCode || ""})</td>
+          </tr>`;
+        }).join("");
       }
     }
 
@@ -1833,27 +1885,32 @@
       if (fetchFresh) {
         try {
           const [slipsV2Res, slipsV1Res, linkedV2Res, linkedV1Res] = await Promise.all([
-            fetch(`${ADMIN_FIREBASE_DB_URL}/kata_slips_v2.json?t=${Date.now()}`).catch(() => null),
-            fetch(`${ADMIN_FIREBASE_DB_URL}/kata_slips.json?t=${Date.now()}`).catch(() => null),
-            fetch(`${ADMIN_FIREBASE_DB_URL}/admin_kata_linked_v2.json?t=${Date.now()}`).catch(() => null),
-            fetch(`${ADMIN_FIREBASE_DB_URL}/admin_kata_linked.json?t=${Date.now()}`).catch(() => null)
+            fetch(`${ADMIN_FIREBASE_DB_URL}/kata_slips_v2.json`).catch(() => null),
+            fetch(`${ADMIN_FIREBASE_DB_URL}/kata_slips.json`).catch(() => null),
+            fetch(`${ADMIN_FIREBASE_DB_URL}/admin_kata_linked_v2.json`).catch(() => null),
+            fetch(`${ADMIN_FIREBASE_DB_URL}/admin_kata_linked.json`).catch(() => null)
           ]);
 
-          const slipsV2 = slipsV2Res && slipsV2Res.ok ? toArraySafe(await slipsV2Res.json()) : [];
-          const slipsV1 = slipsV1Res && slipsV1Res.ok ? toArraySafe(await slipsV1Res.json()) : [];
+          const [slipsV2Raw, slipsV1Raw, linkedV2Raw, linkedV1Raw] = await Promise.all([
+            slipsV2Res && slipsV2Res.ok ? slipsV2Res.json() : null,
+            slipsV1Res && slipsV1Res.ok ? slipsV1Res.json() : null,
+            linkedV2Res && linkedV2Res.ok ? linkedV2Res.json() : null,
+            linkedV1Res && linkedV1Res.ok ? linkedV1Res.json() : null
+          ]);
+
           cachedSlips = mergeUniqueRecords(
-            slipsV2,
-            slipsV1,
+            toArraySafe(slipsV2Raw),
+            toArraySafe(slipsV1Raw),
             s => s.id || `${s.date || ""}_${s.supplierId || ""}_${s.netKg || ""}_${s.createdAt || ""}`
           );
 
-          const linkedV2 = linkedV2Res && linkedV2Res.ok ? toArraySafe(await linkedV2Res.json()) : [];
-          const linkedV1 = linkedV1Res && linkedV1Res.ok ? toArraySafe(await linkedV1Res.json()) : [];
           cachedLinked = mergeUniqueRecords(
-            linkedV2,
-            linkedV1,
+            toArraySafe(linkedV2Raw),
+            toArraySafe(linkedV1Raw),
             r => r.linkRecordId || r.slipId || `${r.date || ""}_${r.supplierId || ""}_${r.linkedAt || ""}`
           );
+
+          wbLoadedOnce = true;
         } catch (err) {
           console.error("Admin kata addon fetch error:", err);
         }
@@ -1865,8 +1922,7 @@
       if (wbSel) {
         const prevWb = wbSel.value || "ALL";
         const wbOpts = getWbFilterOptions(cachedSlips, cachedLinked);
-        wbSel.innerHTML =
-          `<option value="ALL">All Weighbridges (20)</option>` +
+        wbSel.innerHTML = `<option value="ALL">All Weighbridges (20)</option>` +
           wbOpts.map(([id, label]) => `<option value="${id}">${label}</option>`).join("");
         if (Array.from(wbSel.options).some(o => o.value === prevWb)) wbSel.value = prevWb;
       }
@@ -1884,13 +1940,12 @@
       document.getElementById("adminPassInput").value = "";
       document.getElementById("adminAppShell").style.display = "none";
       document.getElementById("adminLoginScreen").style.display = "flex";
-      refreshAdminKataAddon(true);
 
       setInterval(() => {
-        if (isAdminAuthenticated) {
-          syncEverythingAdmin(false);
+        if (isAdminAuthenticated && !document.hidden && !isSyncingNow) {
+          autoFetchAllClustersFromCloud(false);
         }
-      }, 20000);
+      }, 45000);
     });
   </script>
 </body>
