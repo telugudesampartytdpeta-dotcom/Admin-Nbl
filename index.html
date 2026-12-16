@@ -123,6 +123,12 @@
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--brand); color: #fff; }
     .btn-primary:hover { background: var(--brand-dark); }
+    .btn-km { background: var(--blue); color: #fff; }
+    .btn-km:hover { background: #1e40af; }
+    .btn-save { background: #0f766e; color: #fff; }
+    .btn-save:hover { background: #115e59; }
+    .btn-report { background: #4338ca; color: #fff; }
+    .btn-report:hover { background: #3730a3; }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid #cbd5e1; }
     .btn-outline:hover { background: #f8fafc; }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -155,7 +161,7 @@
     /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -172,18 +178,83 @@
     .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
     .kpi-val { font-size: 23px; font-weight: 800; margin-top: 4px; color: var(--ink); }
 
-    /* Filter Bar */
+    /* Hierarchy & Filter Bars */
+    .hierarchy-bar,
     .filter-bar {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 13px 15px;
+      padding: 12px 15px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow-sm);
+    }
+
+    .hierarchy-bar {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    /* Saved Clusters Quick Picker Strip */
+    .saved-clusters-strip {
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 9px;
+      border-top: 1px dashed #cbd5e1;
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .saved-clusters-strip.visible {
+      display: flex;
+    }
+
+    .sc-strip-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #065f46;
+      margin-right: 4px;
+    }
+
+    .sc-chip {
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .sc-chip:hover {
+      border-color: #047857;
+      background: #ecfdf5;
+    }
+
+    .sc-chip.active {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.25);
+    }
+
+    .sc-chip-all {
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .sc-chip-all.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
     }
 
     .filter-group {
@@ -193,19 +264,22 @@
       position: relative;
     }
 
-    .filter-bar select, .filter-bar input {
+    .filter-bar select,
+    .filter-bar input,
+    .hierarchy-bar select {
       padding: 8px 11px;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
       font-size: 13px;
-      background: #f8fafc;
+      background: #ffffff;
       color: var(--ink);
     }
 
-    .filter-bar select:focus, .filter-bar input:focus {
+    .filter-bar select:focus,
+    .filter-bar input:focus,
+    .hierarchy-bar select:focus {
       outline: none;
       border-color: var(--brand);
-      background: #fff;
     }
 
     /* Multi-select Cluster Dropdown */
@@ -214,12 +288,12 @@
       padding: 8px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
-      background: #f8fafc;
+      background: #ffffff;
       color: var(--ink);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      min-width: 175px;
+      min-width: 185px;
       text-align: left;
       display: inline-flex;
       justify-content: space-between;
@@ -232,8 +306,8 @@
       position: absolute;
       top: calc(100% + 5px);
       left: 0;
-      min-width: 230px;
-      max-height: 280px;
+      min-width: 260px;
+      max-height: 300px;
       overflow-y: auto;
       background: #ffffff;
       border: 1px solid #94a3b8;
@@ -247,7 +321,7 @@
     .cl-ms-head {
       display: flex;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       padding: 4px 6px 7px;
       border-bottom: 1px solid var(--line);
       margin-bottom: 5px;
@@ -267,6 +341,7 @@
     .cl-ms-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       padding: 6px 8px;
       border-radius: 8px;
@@ -278,6 +353,14 @@
 
     .cl-ms-item:hover { background: #f1f5f9; }
     .cl-ms-item input { margin: 0; cursor: pointer; }
+    .cl-saved-tag {
+      font-size: 10px;
+      font-weight: 800;
+      background: #d1fae5;
+      color: #065f46;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
 
     /* Focus Banner */
     .farmer-focus-banner {
@@ -321,6 +404,50 @@
       padding: 15px;
       overflow-x: auto;
       box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fa-km-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+    }
+
+    .fa-km-filter-row label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .fa-km-filter-row select,
+    .fa-km-filter-row input {
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--ink);
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -345,6 +472,28 @@
       border-radius: 6px;
       font-size: 11px;
       font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-km {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .badge-month-km {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
       display: inline-block;
     }
 
@@ -522,6 +671,8 @@
         <div class="brand-sub" id="adminSessionInfo">Logged in as Admin (Nbl) • Fast Cache & Live Sync</div>
       </div>
       <div class="top-actions">
+        <button class="btn btn-report" onclick="openClusterWiseReportView()">📊 Cluster Wise Report</button>
+        <button class="btn btn-km" onclick="downloadSeparateClusterKmExcel()">📥 Download KM (Cluster Wise)</button>
         <button class="btn btn-primary" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
         <button class="btn btn-outline" id="btnSyncNow" onclick="syncEverythingAdmin(true)">🔄 Sync Now</button>
         <button class="btn btn-outline" onclick="exportAdminFilteredExcel()">📤 Export Excel</button>
@@ -535,6 +686,46 @@
         <div class="kpi-card"><div class="kpi-label">Farmers</div><div class="kpi-val" id="kpiFarmers">0</div></div>
         <div class="kpi-card"><div class="kpi-label">Lands (Plots)</div><div class="kpi-val" id="kpiLands">0</div></div>
         <div class="kpi-card"><div class="kpi-label">Total Acres</div><div class="kpi-val" id="kpiAcres">0.00</div></div>
+      </div>
+
+      <!-- Assistant Managers (2) + Area Managers + Cloud-Saved Cluster Selection -->
+      <div class="hierarchy-bar">
+        <span style="font-size:12px; font-weight:800; color:#0f172a;">🧭 Hierarchy:</span>
+
+        <div class="filter-group">
+          <label for="filterAssistantManager" style="font-size:12px; font-weight:700;">Assistant Manager:</label>
+          <select id="filterAssistantManager" onchange="onAssistantManagerChange()" style="min-width:175px; font-weight:600;">
+            <option value="ALL">All Assistant Managers (2)</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterAreaManager" style="font-size:12px; font-weight:700;">Area Manager:</label>
+          <select id="filterAreaManager" onchange="onAreaManagerChange()" style="min-width:195px; font-weight:600;">
+            <option value="ALL">All Area Managers</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="adminClMsBtn" style="font-size:12px; font-weight:700;">Clusters:</label>
+          <div class="cl-ms-wrap" data-ms-owner="admin">
+            <button type="button" class="cl-ms-btn" id="adminClMsBtn" onclick="toggleClusterMultiMenu('admin', event)">
+              <span id="adminClMsLabel">All Clusters</span>
+              <span>▾</span>
+            </button>
+            <div class="cl-ms-menu" id="adminClMsMenu"></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-save" id="btnSaveAreaClusters" onclick="saveSelectedClustersForAreaManager()">💾 Save Area Clusters</button>
+        <button type="button" class="btn btn-report" onclick="openClusterWiseReportView()">📊 Cluster Wise Report</button>
+
+        <span id="hierarchyScopeInfo" style="font-size:11.5px; color:#047857; font-weight:700; margin-left:auto;">
+          2 Assistant Managers • 14 Area Managers • Cloud Synced
+        </span>
+
+        <!-- Saved Clusters Quick Sub-Selector Strip -->
+        <div id="savedClustersStrip" class="saved-clusters-strip"></div>
       </div>
 
       <div class="filter-bar">
@@ -552,21 +743,10 @@
           </select>
         </div>
 
-        <div class="filter-group">
-          <label for="adminClMsBtn" style="font-size:12px; font-weight:700;">Cluster:</label>
-          <div class="cl-ms-wrap" data-ms-owner="admin">
-            <button type="button" class="cl-ms-btn" id="adminClMsBtn" onclick="toggleClusterMultiMenu('admin', event)">
-              <span id="adminClMsLabel">All Clusters</span>
-              <span>▾</span>
-            </button>
-            <div class="cl-ms-menu" id="adminClMsMenu"></div>
-          </div>
-        </div>
-
         <input type="date" id="filterFromDate" onchange="renderAdminView()" title="From Date" />
         <input type="date" id="filterToDate" onchange="renderAdminView()" title="To Date" />
 
-        <input type="text" id="filterSearch" oninput="debouncedRenderAdminView()" placeholder="Farmer / Owner ID / Land ID / Old Land ID / Activity..." style="flex:1; min-width:200px;" />
+        <input type="text" id="filterSearch" oninput="debouncedRenderAdminView()" placeholder="Farmer / Owner ID / Land ID / Old Land ID / Activity / FA / Kms..." style="flex:1; min-width:200px;" />
 
         <button class="btn btn-outline" onclick="resetAdminFilters()">Reset</button>
       </div>
@@ -577,8 +757,10 @@
 
       <div class="tabs">
         <button class="tab-btn active" id="tabBtnAllFarmer" onclick="switchAdminTab('all_farmer')">🗂️ Complete History (Harvesting + Activities)</button>
+        <button class="tab-btn" id="tabBtnClusterReport" onclick="switchAdminTab('cluster_report')">📊 Cluster Wise Report</button>
         <button class="tab-btn" id="tabBtnActivities" onclick="switchAdminTab('activities')">📋 Activities History</button>
         <button class="tab-btn" id="tabBtnHarvests" onclick="switchAdminTab('harvests')">🌴 Harvesting History</button>
+        <button class="tab-btn" id="tabBtnFaKms" onclick="switchAdminTab('fa_kms')">🚴 FA Running Kms (Cluster Wise)</button>
         <button class="tab-btn" id="tabBtnFarmers" onclick="switchAdminTab('farmers')">👨‍🌾 Farmers & Lands</button>
         <button class="tab-btn" id="tabBtnWeighbridge" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
       </div>
@@ -709,9 +891,134 @@
     const ADMIN_SESSION_KEY = "nbl_admin_logged_in_v1";
     const ADMIN_DATA_KEY = "nbl_admin_master_farmers_v1";
     const ADMIN_CACHE_META_KEY = "nbl_admin_cache_meta_v1";
+    const AREA_MANAGERS_CLUSTERS_KEY = "nbl_area_managers_clusters_v1";
     const ADMIN_FIREBASE_DB_URL = "https://oilpam-tracker-default-rtdb.firebaseio.com";
     const WB_CREDS_KEY = "nbl_20_weighbridge_creds_v1";
     const MAX_DISPLAY_ROWS = 50;
+
+    const ASSISTANT_MANAGERS_LIST = [
+      "Assistant Manager 1",
+      "Assistant Manager 2"
+    ];
+
+    const AREA_MANAGERS_LIST = [
+      "Ch Govind",
+      "K Jagadeesh",
+      "S K M Azad",
+      "D Prasad",
+      "V K Gogireddy",
+      "S Vikas",
+      "B H Deepak Roy",
+      "P Chaitanya (KVR-TPD)",
+      "P Chaitanya (Vacant-GPM)",
+      "P Sravan",
+      "Venkata reddy",
+      "Fairoz",
+      "Srikanth",
+      "V Bhanu Chandra"
+    ];
+
+    let areaManagerClusterMap = loadSavedAreaManagerClusters();
+    let lastCloudAmSaveTs = 0;
+
+    function normalizeAmClusterMap(rawObj) {
+      const normalized = {};
+      AREA_MANAGERS_LIST.forEach(am => { normalized[am] = []; });
+      if (rawObj && typeof rawObj === "object") {
+        Object.entries(rawObj).forEach(([am, list]) => {
+          if (am === "_meta") return;
+          if (Array.isArray(list)) {
+            normalized[am] = list.map(c => String(c || "").trim()).filter(Boolean);
+          } else if (list && typeof list === "object") {
+            normalized[am] = Object.values(list).map(c => String(c || "").trim()).filter(Boolean);
+          }
+        });
+      }
+      return normalized;
+    }
+
+    function loadSavedAreaManagerClusters() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(AREA_MANAGERS_CLUSTERS_KEY) || "{}");
+        return normalizeAmClusterMap(raw);
+      } catch (_) {
+        return normalizeAmClusterMap({});
+      }
+    }
+
+    function persistAreaManagerClustersLocal(mapObj) {
+      try {
+        localStorage.setItem(AREA_MANAGERS_CLUSTERS_KEY, JSON.stringify(mapObj));
+      } catch (_) {}
+    }
+
+    async function pushAreaManagerClustersToCloud(mapObj) {
+      if (!ADMIN_FIREBASE_DB_URL) return false;
+      const nowTs = Date.now();
+      lastCloudAmSaveTs = nowTs;
+      const payload = {
+        ...mapObj,
+        _meta: {
+          updatedAt: nowTs,
+          updatedBy: ADMIN_ID
+        }
+      };
+      try {
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/area_manager_clusters.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        return Boolean(res && res.ok);
+      } catch (err) {
+        console.error("Failed saving Area Manager clusters to Firebase:", err);
+        return false;
+      }
+    }
+
+    async function syncAreaManagerClustersFromCloud() {
+      if (!ADMIN_FIREBASE_DB_URL) return false;
+      try {
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/area_manager_clusters.json?t=${Date.now()}`);
+        if (!res || !res.ok) return false;
+        const cloudData = await res.json();
+        if (!cloudData || typeof cloudData !== "object") return false;
+
+        const cloudUpdatedAt = Number(cloudData._meta?.updatedAt || 0);
+        if (cloudUpdatedAt < lastCloudAmSaveTs && (Date.now() - lastCloudAmSaveTs) < 5000) {
+          return false;
+        }
+
+        const merged = normalizeAmClusterMap(cloudData);
+        let changed = false;
+        AREA_MANAGERS_LIST.forEach(am => {
+          const prevList = JSON.stringify(areaManagerClusterMap[am] || []);
+          const nextList = JSON.stringify(merged[am] || []);
+          if (prevList !== nextList) changed = true;
+        });
+
+        areaManagerClusterMap = merged;
+        persistAreaManagerClustersLocal(areaManagerClusterMap);
+
+        if (changed) {
+          populateFilterDropdowns();
+          const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+          if (areaSel !== "ALL") {
+            selectedClustersMap.admin.clear();
+            getSavedClustersForAreaManager(areaSel).forEach(c => selectedClustersMap.admin.add(c));
+            syncClusterMenuCheckboxes("admin");
+            updateClusterMultiLabel("admin");
+          }
+          renderSavedClustersStrip();
+          updateHierarchyScopeLabel();
+          renderAdminView();
+        }
+        return changed;
+      } catch (err) {
+        console.error("Error syncing Area Manager clusters from Firebase:", err);
+        return false;
+      }
+    }
 
     const DEFAULT_20_WB_LABELS = [
       ["Annadevarapeta", "Annadevarapeta (ADP • C117)"],
@@ -764,6 +1071,7 @@
     }
 
     let activeAdminTab = "all_farmer";
+    let faKmSubState = { cluster: "ALL", month: "", day: "" };
     let isAdminAuthenticated = false;
     let searchDebounceTimer = null;
     let persistTimer = null;
@@ -784,6 +1092,36 @@
       wb: new Set()
     };
 
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function parseFaKmsNumber(act) {
+      if (!act || typeof act !== "object") return 0;
+      const raw = act.runningKms ?? act.runningKm ?? act.kms ?? act.km ?? act.travelKms ?? act.distanceKms;
+      if (raw === null || raw === undefined || String(raw).trim() === "") return 0;
+      const num = parseFloat(String(raw).replace(/[^0-9.\-]/g, ""));
+      return isNaN(num) ? 0 : num;
+    }
+
+    function hasFaKmsValue(act) {
+      if (!act || typeof act !== "object") return false;
+      const raw = act.runningKms ?? act.runningKm ?? act.kms ?? act.km ?? act.travelKms ?? act.distanceKms;
+      if (raw === null || raw === undefined || String(raw).trim() === "") return false;
+      const num = parseFloat(String(raw).replace(/[^0-9.\-]/g, ""));
+      return !isNaN(num);
+    }
+
+    function formatKmNum(num) {
+      const n = Number(num) || 0;
+      return `${Number(n.toFixed(2))} km`;
+    }
+
     function rebuildFarmerLookupIndex() {
       farmerByOwnerMap.clear();
       farmerByNameMap.clear();
@@ -794,6 +1132,402 @@
         if (owner) farmerByOwnerMap.set(owner, f);
         if (name) farmerByNameMap.set(name, f);
       }
+    }
+
+    function getSavedClustersForAreaManager(amName) {
+      const list = areaManagerClusterMap[amName] || [];
+      const allExisting = collectExistingClusters();
+      const existingByLower = new Map(allExisting.map(c => [c.toLowerCase(), c]));
+      return list
+        .map(c => existingByLower.get(String(c).trim().toLowerCase()) || String(c).trim())
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+
+    /* Render Saved Clusters Chips under Hierarchy bar so user can pick 1 or more from saved clusters */
+    function renderSavedClustersStrip() {
+      const strip = document.getElementById("savedClustersStrip");
+      if (!strip) return;
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+      if (areaSel === "ALL") {
+        strip.classList.remove("visible");
+        strip.innerHTML = "";
+        return;
+      }
+
+      const savedList = getSavedClustersForAreaManager(areaSel);
+      if (!savedList.length) {
+        strip.classList.add("visible");
+        strip.innerHTML = `<span class="sc-strip-title">📌 ${escapeHtml(areaSel)}:</span>
+          <span style="font-size:12px; color:#64748b;">ఇంకా clusters save చేయలేదు. పైన Clusters dropdown లో tick చేసి <strong>Save Area Clusters</strong> నొక్కండి.</span>`;
+        return;
+      }
+
+      const activeSetLower = new Set(getSelectedClustersList("admin").map(x => x.toLowerCase()));
+      const isAllSavedActive = savedList.length > 0 &&
+        savedList.every(c => activeSetLower.has(c.toLowerCase())) &&
+        activeSetLower.size === savedList.length;
+
+      const chipsHtml = savedList.map(cl => {
+        const isSingleOrActive = activeSetLower.has(cl.toLowerCase()) && !isAllSavedActive;
+        const escaped = cl.replace(/'/g, "\\'");
+        return `<button type="button"
+          class="sc-chip ${isSingleOrActive ? "active" : ""}"
+          title="Click: ఈ ఒక్క cluster చూడండి | Shift+Click / Toggle: మరో cluster కలపండి"
+          onclick="pickFromSavedClusterChip('${escaped}', event)">
+          ${escapeHtml(cl)}
+        </button>`;
+      }).join("");
+
+      strip.classList.add("visible");
+      strip.innerHTML = `
+        <span class="sc-strip-title">⭐ ${escapeHtml(areaSel)} Saved Clusters:</span>
+        <button type="button" class="sc-chip sc-chip-all ${isAllSavedActive ? "active" : ""}" onclick="selectAllSavedClustersForCurrentAM()">
+          All Saved (${savedList.length})
+        </button>
+        ${chipsHtml}
+      `;
+    }
+
+    function selectAllSavedClustersForCurrentAM() {
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+      if (areaSel === "ALL") return;
+      const savedList = getSavedClustersForAreaManager(areaSel);
+      selectedClustersMap.admin.clear();
+      savedList.forEach(c => selectedClustersMap.admin.add(c));
+      syncClusterMenuCheckboxes("admin");
+      updateClusterMultiLabel("admin");
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+      renderAdminView();
+    }
+
+    function pickFromSavedClusterChip(clName, event) {
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+      const savedList = areaSel !== "ALL" ? getSavedClustersForAreaManager(areaSel) : [];
+      const activeList = getSelectedClustersList("admin");
+      const isAllSavedCurrentlySelected = savedList.length > 1 &&
+        activeList.length === savedList.length &&
+        savedList.every(c => activeList.some(a => a.toLowerCase() === c.toLowerCase()));
+
+      if (event && (event.shiftKey || event.ctrlKey || event.metaKey)) {
+        // Toggle in multi-selection
+        const existing = Array.from(selectedClustersMap.admin).find(x => x.toLowerCase() === clName.toLowerCase());
+        if (existing) selectedClustersMap.admin.delete(existing);
+        else selectedClustersMap.admin.add(clName);
+      } else {
+        // If user clicks the already-solely-selected cluster, restore all saved clusters
+        if (activeList.length === 1 && activeList[0].toLowerCase() === clName.toLowerCase() && savedList.length > 1) {
+          selectedClustersMap.admin.clear();
+          savedList.forEach(c => selectedClustersMap.admin.add(c));
+        } else {
+          // Pick just this single cluster from the saved list
+          selectedClustersMap.admin.clear();
+          selectedClustersMap.admin.add(clName);
+        }
+      }
+
+      syncClusterMenuCheckboxes("admin");
+      updateClusterMultiLabel("admin");
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+      renderAdminView();
+    }
+
+    function onAssistantManagerChange() {
+      const amSel = document.getElementById("filterAreaManager");
+      if (amSel) amSel.value = "ALL";
+      selectedClustersMap.admin.clear();
+      renderClusterMultiMenu("admin", collectExistingClusters());
+      updateClusterMultiLabel("admin");
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+      renderAdminView();
+    }
+
+    function onAreaManagerChange() {
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+      const allClusters = collectExistingClusters();
+      renderClusterMultiMenu("admin", allClusters);
+
+      selectedClustersMap.admin.clear();
+      if (areaSel !== "ALL") {
+        const saved = getSavedClustersForAreaManager(areaSel);
+        saved.forEach(c => selectedClustersMap.admin.add(c));
+        syncClusterMenuCheckboxes("admin");
+      }
+      updateClusterMultiLabel("admin");
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+      renderAdminView();
+    }
+
+    async function saveSelectedClustersForAreaManager() {
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+      if (areaSel === "ALL") {
+        alert("ముందు Area Manager సెలెక్ట్ చేసి, clusters tick చేసి Save నొక్కండి.");
+        return;
+      }
+      const chosen = getSelectedClustersList("admin");
+      areaManagerClusterMap[areaSel] = chosen.slice();
+      persistAreaManagerClustersLocal(areaManagerClusterMap);
+      renderClusterMultiMenu("admin", collectExistingClusters());
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+
+      const btn = document.getElementById("btnSaveAreaClusters");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Saving..."; }
+      const cloudOk = await pushAreaManagerClustersToCloud(areaManagerClusterMap);
+      if (btn) { btn.disabled = false; btn.textContent = "💾 Save Area Clusters"; }
+
+      renderAdminView();
+
+      if (cloudOk) {
+        alert(`${areaSel} కోసం ${chosen.length} clusters Cloud + Local లో save అయ్యాయి! క్రింద కనిపించే Saved Clusters లో నుండి ఏ ఒక్క cluster అయినా లేదా అన్ని clusters అయినా select చేసి report చూడవచ్చు.`);
+      } else {
+        alert(`${areaSel} కోసం ${chosen.length} clusters save అయ్యాయి.`);
+      }
+    }
+
+    function openClusterWiseReportView() {
+      switchAdminTab("cluster_report");
+      document.getElementById("adminTablePanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function buildClusterWiseSummaryRows(chosenClustersLower) {
+      const map = new Map();
+      const hasFilter = Array.isArray(chosenClustersLower) && chosenClustersLower.length > 0;
+
+      const ensureCluster = clName => {
+        const clean = String(clName || "Unassigned").trim() || "Unassigned";
+        const key = clean.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            cluster: clean,
+            farmersSet: new Set(),
+            landsCount: 0,
+            acres: 0,
+            harvestCount: 0,
+            tons: 0,
+            activityCount: 0,
+            totalKm: 0
+          });
+        }
+        return map.get(key);
+      };
+
+      for (let i = 0; i < adminFarmers.length; i++) {
+        const f = adminFarmers[i];
+        const fCluster = String(f.cluster || "Unassigned").trim() || "Unassigned";
+        const fKey = `${String(f.owner || "").trim().toLowerCase()}__${String(f.name || "").trim().toLowerCase()}`;
+        const lands = f.lands || [];
+
+        if (!hasFilter || chosenClustersLower.includes(fCluster.toLowerCase())) {
+          ensureCluster(fCluster).farmersSet.add(fKey);
+        }
+
+        for (let j = 0; j < lands.length; j++) {
+          const l = lands[j];
+          const lCluster = String(l.cluster || fCluster).trim() || "Unassigned";
+          if (hasFilter && !chosenClustersLower.includes(lCluster.toLowerCase())) continue;
+
+          const cEntry = ensureCluster(lCluster);
+          cEntry.farmersSet.add(fKey);
+          cEntry.landsCount += 1;
+          cEntry.acres += (parseFloat(l.area) || 0);
+
+          const hist = l.history || [];
+          for (let k = 0; k < hist.length; k++) {
+            cEntry.harvestCount += 1;
+            cEntry.tons += (parseFloat(hist[k].tons) || 0);
+          }
+        }
+
+        const acts = f.fieldActivities || [];
+        if (!hasFilter || chosenClustersLower.includes(fCluster.toLowerCase())) {
+          const cEntry = ensureCluster(fCluster);
+          for (let m = 0; m < acts.length; m++) {
+            cEntry.activityCount += 1;
+            if (hasFaKmsValue(acts[m])) {
+              cEntry.totalKm += parseFaKmsNumber(acts[m]);
+            }
+          }
+        }
+      }
+
+      if (hasFilter) {
+        chosenClustersLower.forEach(clLower => {
+          const matched = Array.from(map.keys()).find(k => k === clLower);
+          if (!matched) ensureCluster(clLower);
+        });
+      }
+
+      return Array.from(map.values()).sort((a, b) => a.cluster.localeCompare(b.cluster, undefined, { numeric: true }));
+    }
+
+    function downloadClusterWiseReportExcel() {
+      if (typeof XLSX === "undefined") {
+        alert("Excel library load avaledu.");
+        return;
+      }
+      const chosenClusters = getSelectedClustersList("admin").map(x => x.toLowerCase());
+      const rows = buildClusterWiseSummaryRows(chosenClusters);
+      if (!rows.length) {
+        alert("Report export cheyadaniki cluster data ledu.");
+        return;
+      }
+      const asstSel = document.getElementById("filterAssistantManager")?.value || "All Assistant Managers";
+      const areaSel = document.getElementById("filterAreaManager")?.value || "All Area Managers";
+
+      const sheetData = rows.map(r => ({
+        Assistant_Manager: asstSel,
+        Area_Manager: areaSel,
+        Cluster: r.cluster,
+        Farmers_Count: r.farmersSet.size,
+        Lands_Count: r.landsCount,
+        Total_Acres: Number(r.acres.toFixed(2)),
+        Harvest_Entries: r.harvestCount,
+        Total_Tons: Number(r.tons.toFixed(2)),
+        Activities_Count: r.activityCount,
+        Total_FA_KM: Number(r.totalKm.toFixed(2))
+      }));
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(sheetData);
+      XLSX.utils.book_append_sheet(wb, ws, "Cluster_Wise_Report");
+      const safeArea = areaSel === "ALL" ? "All_AM" : areaSel.replace(/[^a-zA-Z0-9_-]/g, "_");
+      XLSX.writeFile(wb, `Cluster_Wise_Report_${safeArea}_${getLocalTodayIso()}.xlsx`);
+    }
+
+    function renderClusterWiseReportTab() {
+      const rawChosen = getSelectedClustersList("admin");
+      const chosenLower = rawChosen.map(x => x.toLowerCase());
+      const rows = buildClusterWiseSummaryRows(chosenLower);
+      const asstSel = document.getElementById("filterAssistantManager")?.value || "All Assistant Managers";
+      const areaSel = document.getElementById("filterAreaManager")?.value || "All Area Managers";
+
+      const scopeText = rawChosen.length
+        ? `Selected Clusters (${rawChosen.length}): ${rawChosen.join(", ")}`
+        : `All Clusters (${rows.length})`;
+
+      const headerHtml = `
+        <div class="section-title">
+          <span>📊 Cluster Wise Report — ${escapeHtml(areaSel === "ALL" ? "All Area Managers" : areaSel)}</span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:12px; color:#4338ca; font-weight:700;">${escapeHtml(scopeText)}</span>
+            <button type="button" class="btn btn-report" style="padding:6px 11px; font-size:12px;" onclick="downloadClusterWiseReportExcel()">📥 Export Cluster Report</button>
+          </div>
+        </div>
+      `;
+
+      if (!rows.length) {
+        return headerHtml + `<div style="text-align:center; color:#64748b; padding:20px;">చూపించడానికి Cluster data లేదు.</div>`;
+      }
+
+      let totFarmers = 0, totLands = 0, totAcres = 0, totHarvest = 0, totTons = 0, totActs = 0, totKm = 0;
+      rows.forEach(r => {
+        totFarmers += r.farmersSet.size;
+        totLands += r.landsCount;
+        totAcres += r.acres;
+        totHarvest += r.harvestCount;
+        totTons += r.tons;
+        totActs += r.activityCount;
+        totKm += r.totalKm;
+      });
+
+      const bodyHtml = rows.map((r, idx) => {
+        const escapedCl = r.cluster.replace(/'/g, "\\'");
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
+          <td>${escapeHtml(asstSel === "ALL" ? "-" : asstSel)}</td>
+          <td>${escapeHtml(areaSel === "ALL" ? "-" : areaSel)}</td>
+          <td><strong>${r.farmersSet.size}</strong></td>
+          <td>${r.landsCount}</td>
+          <td>${r.acres.toFixed(2)}</td>
+          <td>${r.harvestCount}</td>
+          <td><strong style="color:#15803d;">${r.tons.toFixed(2)} T</strong></td>
+          <td>${r.activityCount}</td>
+          <td><span class="badge-km">🚴 ${escapeHtml(formatKmNum(r.totalKm))}</span></td>
+          <td>
+            <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:11.5px;" onclick="focusSingleClusterFromReport('${escapedCl}')">View History</button>
+          </td>
+        </tr>`;
+      }).join("");
+
+      return headerHtml + `<table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cluster</th>
+            <th>Asst. Manager</th>
+            <th>Area Manager</th>
+            <th>Farmers</th>
+            <th>Lands</th>
+            <th>Acres</th>
+            <th>Harvests</th>
+            <th>Tons</th>
+            <th>Activities</th>
+            <th>FA Kms</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bodyHtml}
+          <tr style="background:#f8fafc; font-weight:800;">
+            <td colspan="4">TOTAL (${rows.length} Clusters)</td>
+            <td>${totFarmers}</td>
+            <td>${totLands}</td>
+            <td>${totAcres.toFixed(2)}</td>
+            <td>${totHarvest}</td>
+            <td style="color:#15803d;">${totTons.toFixed(2)} T</td>
+            <td>${totActs}</td>
+            <td>${escapeHtml(formatKmNum(totKm))}</td>
+            <td>-</td>
+          </tr>
+        </tbody>
+      </table>`;
+    }
+
+    function focusSingleClusterFromReport(clName) {
+      selectedClustersMap.admin.clear();
+      selectedClustersMap.admin.add(clName);
+      syncClusterMenuCheckboxes("admin");
+      updateClusterMultiLabel("admin");
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+      switchAdminTab("all_farmer");
+    }
+
+    function syncClusterMenuCheckboxes(owner) {
+      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menu = document.getElementById(menuId);
+      const set = selectedClustersMap[owner];
+      if (!menu || !set) return;
+      const setLower = new Set(Array.from(set).map(x => x.toLowerCase()));
+      menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => {
+        const val = String(cb.getAttribute("data-cl") || "").toLowerCase();
+        cb.checked = setLower.has(val);
+      });
+    }
+
+    function updateHierarchyScopeLabel() {
+      const labelEl = document.getElementById("hierarchyScopeInfo");
+      if (!labelEl) return;
+      const asstSel = document.getElementById("filterAssistantManager")?.value || "ALL";
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+      const chosen = getSelectedClustersList("admin");
+
+      const parts = [];
+      if (asstSel !== "ALL") parts.push(asstSel);
+      if (areaSel !== "ALL") {
+        const savedCount = (areaManagerClusterMap[areaSel] || []).length;
+        parts.push(`${areaSel} (${savedCount} saved)`);
+      } else {
+        parts.push(`${AREA_MANAGERS_LIST.length} Area Managers`);
+      }
+      parts.push(`Active: ${chosen.length || "All"}`);
+      labelEl.textContent = parts.join(" • ");
     }
 
     function toggleClusterMultiMenu(owner, event) {
@@ -824,35 +1558,19 @@
       else labelEl.textContent = `${list.slice(0, 2).join(", ")} +${list.length - 2}`;
     }
 
-    function setSingleClusterFilter(clVal) {
-      const set = selectedClustersMap.admin;
-      set.clear();
-      if (clVal && clVal !== "ALL") set.add(clVal);
-      syncClusterCheckboxes("admin");
-      updateClusterMultiLabel("admin");
-      renderAdminView();
-    }
-
-    function syncClusterCheckboxes(owner) {
-      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
-      const menu = document.getElementById(menuId);
-      const set = selectedClustersMap[owner];
-      if (!menu || !set) return;
-      const lowerSet = new Set(Array.from(set).map(x => x.toLowerCase()));
-      menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => {
-        const clVal = (cb.getAttribute("data-cl") || "").toLowerCase();
-        cb.checked = lowerSet.has(clVal);
-      });
-    }
-
     function onClusterCheckboxChange(owner, clValue, checked) {
       const set = selectedClustersMap[owner];
       if (!set) return;
       if (checked) set.add(clValue);
       else set.delete(clValue);
       updateClusterMultiLabel(owner);
-      if (owner === "wb") renderFilteredAdminView();
-      else renderAdminView();
+      if (owner === "wb") {
+        renderFilteredAdminView();
+      } else {
+        renderSavedClustersStrip();
+        updateHierarchyScopeLabel();
+        renderAdminView();
+      }
     }
 
     function selectAllClusters(owner) {
@@ -866,8 +1584,13 @@
         set.add(cb.getAttribute("data-cl"));
       });
       updateClusterMultiLabel(owner);
-      if (owner === "wb") renderFilteredAdminView();
-      else renderAdminView();
+      if (owner === "wb") {
+        renderFilteredAdminView();
+      } else {
+        renderSavedClustersStrip();
+        updateHierarchyScopeLabel();
+        renderAdminView();
+      }
     }
 
     function clearSelectedClusters(owner) {
@@ -878,8 +1601,13 @@
       set.clear();
       menu.querySelectorAll('input[type="checkbox"][data-cl]').forEach(cb => { cb.checked = false; });
       updateClusterMultiLabel(owner);
-      if (owner === "wb") renderFilteredAdminView();
-      else renderAdminView();
+      if (owner === "wb") {
+        renderFilteredAdminView();
+      } else {
+        renderSavedClustersStrip();
+        updateHierarchyScopeLabel();
+        renderAdminView();
+      }
     }
 
     function renderClusterMultiMenu(owner, clusterList) {
@@ -893,17 +1621,41 @@
         if (!validSet.has(val.toLowerCase())) set.delete(val);
       });
 
+      const areaSel = owner === "admin" ? (document.getElementById("filterAreaManager")?.value || "ALL") : "ALL";
+      const savedLowerSet = areaSel !== "ALL"
+        ? new Set((areaManagerClusterMap[areaSel] || []).map(c => String(c).trim().toLowerCase()))
+        : new Set();
+
+      const onlySavedBtnHtml = (owner === "admin" && areaSel !== "ALL" && savedLowerSet.size > 0)
+        ? `<button type="button" class="cl-ms-mini-btn" style="background:#d1fae5; color:#065f46; border-color:#6ee7b7;" onclick="selectAllSavedClustersForCurrentAM()">Saved (${savedLowerSet.size})</button>`
+        : "";
+
       const headHtml = `<div class="cl-ms-head">
         <button type="button" class="cl-ms-mini-btn" onclick="selectAllClusters('${owner}')">All</button>
+        ${onlySavedBtnHtml}
         <button type="button" class="cl-ms-mini-btn" onclick="clearSelectedClusters('${owner}')">Clear</button>
       </div>`;
 
-      const itemsHtml = clusterList.map(cl => {
+      // Sort saved clusters to top when an Area Manager is chosen
+      const sortedList = clusterList.slice().sort((a, b) => {
+        if (savedLowerSet.size > 0) {
+          const aSaved = savedLowerSet.has(a.toLowerCase()) ? 0 : 1;
+          const bSaved = savedLowerSet.has(b.toLowerCase()) ? 0 : 1;
+          if (aSaved !== bSaved) return aSaved - bSaved;
+        }
+        return a.localeCompare(b, undefined, { numeric: true });
+      });
+
+      const itemsHtml = sortedList.map(cl => {
         const isChecked = Array.from(set).some(x => x.toLowerCase() === cl.toLowerCase());
+        const isSaved = savedLowerSet.has(cl.toLowerCase());
         const escaped = cl.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         return `<label class="cl-ms-item" onclick="event.stopPropagation()">
-          <input type="checkbox" data-cl="${escaped}" ${isChecked ? "checked" : ""} onchange="onClusterCheckboxChange('${owner}', this.getAttribute('data-cl'), this.checked)" />
-          <span>${cl}</span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">
+            <input type="checkbox" data-cl="${escaped}" ${isChecked ? "checked" : ""} onchange="onClusterCheckboxChange('${owner}', this.getAttribute('data-cl'), this.checked)" />
+            <span>${escapeHtml(cl)}</span>
+          </span>
+          ${isSaved ? `<span class="cl-saved-tag">⭐ Saved</span>` : ""}
         </label>`;
       }).join("");
 
@@ -1041,15 +1793,14 @@
       rebuildFarmerLookupIndex();
       document.getElementById("adminLoginScreen").style.display = "none";
       document.getElementById("adminAppShell").style.display = "block";
-      document.getElementById("adminSessionInfo").innerText = `Logged in as Admin (${user}) • Instant Cache Loading...`;
+      document.getElementById("adminSessionInfo").innerText = `Logged in as Admin (${user}) • Fast Cache & Cloud Sync`;
 
-      // Render cached data immediately without waiting for network
       populateFilterDropdowns();
       renderAdminView();
 
-      // Background sync without blocking UI
-      setTimeout(() => {
-        autoFetchAllClustersFromCloud(false);
+      setTimeout(async () => {
+        await syncAreaManagerClustersFromCloud();
+        await autoFetchAllClustersFromCloud(false);
       }, 30);
     }
 
@@ -1083,10 +1834,37 @@
       return changed;
     }
 
-    function syncFarmerLandsLive(targetF, incF) {
+    function syncFarmerLandsLive(targetF, incF, replaceExistingLands = false) {
       if (!Array.isArray(incF.lands)) return false;
       if (!Array.isArray(targetF.lands)) targetF.lands = [];
       let changed = false;
+
+      if (replaceExistingLands) {
+        const freshLands = [];
+        for (let j = 0; j < incF.lands.length; j++) {
+          const incL = incF.lands[j];
+          if (!incL || typeof incL !== "object") continue;
+          const lid = String(incL.landId || "").trim();
+          const incOld = getOldLandId(incL);
+          const incArea = parseFloat(incL.area);
+          const incYear = incL.plantYear || incL.plantationYear || "";
+          const incCluster = String(incL.cluster || targetF.cluster || "Unassigned").trim() || "Unassigned";
+          const prevLand = targetF.lands.find(l => String(l.landId || "").trim().toLowerCase() === lid.toLowerCase());
+          const histCopy = Array.isArray(incL.history) && incL.history.length ? incL.history.slice() : (prevLand && Array.isArray(prevLand.history) ? prevLand.history.slice() : []);
+
+          freshLands.push({
+            landId: lid,
+            oldLandId: incOld,
+            surveyNumber: String(incL.surveyNumber || (prevLand && prevLand.surveyNumber) || "").trim(),
+            cluster: incCluster,
+            area: !isNaN(incArea) ? incArea : 0,
+            plantYear: incYear || "N/A",
+            history: histCopy
+          });
+        }
+        targetF.lands = freshLands;
+        return true;
+      }
 
       const hasExplicitLandsSnapshot = Boolean(incF.__fullLandsSync || incF.landsSynced === true || Array.isArray(incF.deletedLandIds));
       const deletedSet = new Set(
@@ -1118,6 +1896,7 @@
           tLand = {
             landId: lid,
             oldLandId: incOld,
+            surveyNumber: String(incL.surveyNumber || "").trim(),
             cluster: incCluster,
             area: !isNaN(incArea) ? incArea : 0,
             plantYear: incYear || "N/A",
@@ -1129,6 +1908,10 @@
         } else {
           if (incOld && tLand.oldLandId !== incOld) {
             tLand.oldLandId = incOld;
+            changed = true;
+          }
+          if (incL.surveyNumber && tLand.surveyNumber !== incL.surveyNumber) {
+            tLand.surveyNumber = incL.surveyNumber;
             changed = true;
           }
           if (!isNaN(incArea) && (parseFloat(tLand.area) || 0) !== incArea) {
@@ -1161,7 +1944,62 @@
       return changed;
     }
 
-    function mergeIntoAdmin(incomingFarmers) {
+    function replaceClusterFromFaAdminXlUpload(clusterName, xlFarmers) {
+      const cNorm = String(clusterName || "").trim();
+      const cLower = cNorm.toLowerCase();
+      if (!cLower || !Array.isArray(xlFarmers)) return false;
+
+      const preservedActivitiesByFarmer = new Map();
+      for (let i = 0; i < adminFarmers.length; i++) {
+        const existing = adminFarmers[i];
+        const eCl = String(existing.cluster || "").trim().toLowerCase();
+        if (eCl === cLower && Array.isArray(existing.fieldActivities) && existing.fieldActivities.length) {
+          const key = getFarmerKey(existing);
+          preservedActivitiesByFarmer.set(key, existing.fieldActivities.slice());
+        }
+      }
+
+      adminFarmers = adminFarmers.filter(f => String(f.cluster || "").trim().toLowerCase() !== cLower);
+
+      for (let i = 0; i < xlFarmers.length; i++) {
+        const incF = xlFarmers[i];
+        if (!incF || typeof incF !== "object") continue;
+        const fObj = {
+          name: String(incF.name || "Unknown Farmer").trim(),
+          owner: String(incF.owner || "").trim(),
+          sap: incF.sap || "",
+          supplierId: incF.supplierId || incF.sap || "",
+          supplier: incF.supplier || "",
+          phone: incF.phone || "",
+          cluster: String(incF.cluster || cNorm || "Unassigned").trim() || "Unassigned",
+          lands: [],
+          fieldActivities: Array.isArray(incF.fieldActivities) ? incF.fieldActivities.slice() : [],
+          generalVisits: Array.isArray(incF.generalVisits) ? incF.generalVisits.slice() : [],
+          fertilizerHistory: Array.isArray(incF.fertilizerHistory) ? incF.fertilizerHistory.slice() : []
+        };
+        syncFarmerLandsLive(fObj, incF, true);
+        const fKey = getFarmerKey(fObj);
+        if (preservedActivitiesByFarmer.has(fKey)) {
+          const oldActs = preservedActivitiesByFarmer.get(fKey);
+          for (let a = 0; a < oldActs.length; a++) {
+            const oa = oldActs[a];
+            const dup = fObj.fieldActivities.some(na =>
+              normalizeDate(na.date) === normalizeDate(oa.date) &&
+              (na.activity || "") === (oa.activity || "") &&
+              (na.landId || "") === (oa.landId || "") &&
+              (na.timeIn || "") === (oa.timeIn || "")
+            );
+            if (!dup) fObj.fieldActivities.push(oa);
+          }
+        }
+        adminFarmers.push(fObj);
+      }
+
+      rebuildFarmerLookupIndex();
+      return true;
+    }
+
+    function mergeIntoAdmin(incomingFarmers, options = {}) {
       if (!Array.isArray(incomingFarmers) || incomingFarmers.length === 0) return false;
       let changed = false;
 
@@ -1190,7 +2028,7 @@
             generalVisits: [],
             fertilizerHistory: []
           };
-          syncFarmerLandsLive(targetF, incF);
+          syncFarmerLandsLive(targetF, incF, Boolean(options.fromXlUpload));
           adminFarmers.push(targetF);
           if (incOwnerLower) farmerByOwnerMap.set(incOwnerLower, targetF);
           if (incNameLower) farmerByNameMap.set(incNameLower, targetF);
@@ -1215,7 +2053,7 @@
             changed = true;
           }
 
-          if (syncFarmerLandsLive(targetF, incF)) {
+          if (syncFarmerLandsLive(targetF, incF, Boolean(options.fromXlUpload))) {
             changed = true;
           }
         }
@@ -1225,6 +2063,8 @@
           for (let m = 0; m < incF.fieldActivities.length; m++) {
             const act = incF.fieldActivities[m];
             const aDate = normalizeDate(act.date);
+            const hasKm = hasFaKmsValue(act);
+            const kmNum = hasKm ? parseFaKmsNumber(act) : 0;
             const dupAct = targetF.fieldActivities.some(ex =>
               normalizeDate(ex.date) === aDate &&
               (ex.activity || "") === (act.activity || "") &&
@@ -1234,8 +2074,23 @@
               (ex.timeIn || "") === (act.timeIn || "")
             );
             if (!dupAct) {
-              targetF.fieldActivities.push({ ...act, date: aDate });
+              targetF.fieldActivities.push({
+                ...act,
+                date: aDate,
+                runningKms: hasKm ? kmNum : (act.runningKms ?? "")
+              });
               changed = true;
+            } else {
+              const existingMatch = targetF.fieldActivities.find(ex =>
+                normalizeDate(ex.date) === aDate &&
+                (ex.activity || "") === (act.activity || "") &&
+                (ex.landId || "") === (act.landId || "") &&
+                (ex.timeIn || "") === (act.timeIn || "")
+              );
+              if (existingMatch && hasKm && parseFaKmsNumber(existingMatch) !== kmNum) {
+                existingMatch.runningKms = kmNum;
+                changed = true;
+              }
             }
           }
         }
@@ -1247,11 +2102,16 @@
     function mergeClusterSummaryBundle(clusterKey, clusterBundle) {
       if (!clusterBundle || typeof clusterBundle !== "object") return false;
       const clusterName = String(clusterBundle.cluster || clusterKey || "Unassigned").trim() || "Unassigned";
+      const isXlUploadBundle = Boolean(clusterBundle.uploadedFromExcel || clusterBundle.xlUploadedAt || clusterBundle.source === "admin_xl_upload");
       let anyChanged = false;
 
       const farmersArr = toArraySafe(clusterBundle.farmers);
       if (farmersArr.length) {
-        if (mergeIntoAdmin(farmersArr)) anyChanged = true;
+        if (isXlUploadBundle) {
+          if (replaceClusterFromFaAdminXlUpload(clusterName, farmersArr)) anyChanged = true;
+        } else if (mergeIntoAdmin(farmersArr)) {
+          anyChanged = true;
+        }
       }
 
       const converted = [];
@@ -1296,7 +2156,7 @@
             notes: a.remarks || a.notes || "",
             timeIn: a.timeIn || "",
             timeOut: a.timeOut || "",
-            runningKms: a.runningKms || ""
+            runningKms: hasFaKmsValue(a) ? parseFaKmsNumber(a) : ""
           }]
         });
       }
@@ -1312,15 +2172,16 @@
           localStorage.setItem(ADMIN_DATA_KEY, JSON.stringify(adminFarmers));
           localStorage.setItem(ADMIN_CACHE_META_KEY, JSON.stringify({ updatedAt: Date.now(), count: adminFarmers.length }));
         } catch (e) {}
-      }, 450);
+      }, 250);
     }
 
     async function autoFetchAllClustersFromCloud(showToast = false) {
       if (!ADMIN_FIREBASE_DB_URL || isFetchingCloud) return false;
       isFetchingCloud = true;
       try {
-        // Use shallow=true first or fast parallel fetch without cache busting if recent, or fresh timestamp on manual sync
-        const qParam = showToast ? `?t=${Date.now()}` : "";
+        await syncAreaManagerClustersFromCloud();
+
+        const qParam = `?t=${Date.now()}`;
         const [clustersRes, clusterDataRes] = await Promise.all([
           fetch(`${ADMIN_FIREBASE_DB_URL}/clusters.json${qParam}`).catch(() => null),
           fetch(`${ADMIN_FIREBASE_DB_URL}/cluster_data.json${qParam}`).catch(() => null)
@@ -1348,28 +2209,30 @@
           for (let i = 0; i < cEntries.length; i++) {
             const cKey = cEntries[i][0];
             const cVal = cEntries[i][1];
+            const isXlData = Boolean(cVal && typeof cVal === "object" && (cVal.uploadedFromExcel || cVal.xlUploadedAt || cVal.source === "admin_xl_upload"));
             const fArr = toArraySafe(cVal && cVal.farmers ? cVal.farmers : cVal);
             if (fArr.length) {
               const tagged = fArr.map(f => ({ ...f, cluster: f.cluster || cKey }));
-              if (mergeIntoAdmin(tagged)) anyChanged = true;
+              if (isXlData) {
+                if (replaceClusterFromFaAdminXlUpload(cKey, tagged)) anyChanged = true;
+              } else if (mergeIntoAdmin(tagged)) {
+                anyChanged = true;
+              }
             }
           }
         }
 
         if (anyChanged) {
           persistAdminFarmersDebounced();
-          populateFilterDropdowns();
-          renderAdminView();
-        } else {
-          populateFilterDropdowns();
-          renderAdminView();
         }
+        populateFilterDropdowns();
+        renderAdminView();
 
         const infoEl = document.getElementById("adminSessionInfo");
         if (infoEl && isAdminAuthenticated) {
           infoEl.innerText = `Logged in as Admin (${ADMIN_ID}) • Synced: ${new Date().toLocaleTimeString()}`;
         }
-        if (showToast) alert("అన్ని క్లస్టర్ల డేటా మరియు Lands Firebase నుండి సింక్ అయ్యాయి!");
+        if (showToast) alert("అన్ని క్లస్టర్ల డేటా, Area Manager mappings మరియు Lands Firebase నుండి సింక్ అయ్యాయి!");
         return anyChanged;
       } catch (e) {
         console.error("Auto cloud fetch error:", e);
@@ -1378,6 +2241,24 @@
         isFetchingCloud = false;
       }
     }
+
+    window.addEventListener("storage", function (e) {
+      if (!e || !e.key) return;
+      if (e.key === ADMIN_DATA_KEY) {
+        try {
+          adminFarmers = JSON.parse(e.newValue || "[]") || [];
+          rebuildFarmerLookupIndex();
+          populateFilterDropdowns();
+          renderAdminView();
+        } catch (_) {}
+      } else if (e.key === AREA_MANAGERS_CLUSTERS_KEY) {
+        areaManagerClusterMap = loadSavedAreaManagerClusters();
+        populateFilterDropdowns();
+        renderAdminView();
+      } else if (e.key === "nbl_fa_admin_xl_upload_event") {
+        autoFetchAllClustersFromCloud(false);
+      }
+    });
 
     async function syncEverythingAdmin(showToast = false) {
       if (isSyncingNow) return;
@@ -1391,7 +2272,7 @@
         if (drawerOpen || wbLoadedOnce) {
           await refreshAdminKataAddon(true);
         }
-        if (showToast) alert("Cluster, Lands & Weighbridge డేటా సింక్ పూర్తయింది!");
+        if (showToast) alert("Cluster, Area Managers, Lands & Weighbridge డేటా సింక్ పూర్తయింది!");
       } finally {
         isSyncingNow = false;
         if (btn) { btn.disabled = false; btn.textContent = "🔄 Sync Now"; }
@@ -1427,19 +2308,44 @@
         }
       }
 
+      Object.values(areaManagerClusterMap).forEach(clArr => {
+        if (Array.isArray(clArr)) {
+          clArr.forEach(c => {
+            const clean = String(c || "").trim();
+            if (clean) clusters.add(clean);
+          });
+        }
+      });
+
       return Array.from(clusters).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     }
 
     function populateFilterDropdowns() {
+      const asstSel = document.getElementById("filterAssistantManager");
+      const areaSel = document.getElementById("filterAreaManager");
       const fmSel = document.getElementById("filterFarmer");
       const actSel = document.getElementById("filterActivityType");
+
+      const prevAsst = asstSel ? asstSel.value : "ALL";
+      if (asstSel) {
+        asstSel.innerHTML = `<option value="ALL">All Assistant Managers (2)</option>` +
+          ASSISTANT_MANAGERS_LIST.map(am => `<option value="${escapeHtml(am)}">${escapeHtml(am)}</option>`).join("");
+        if (ASSISTANT_MANAGERS_LIST.includes(prevAsst)) asstSel.value = prevAsst;
+      }
+
+      const prevArea = areaSel ? areaSel.value : "ALL";
+      if (areaSel) {
+        areaSel.innerHTML = `<option value="ALL">All Area Managers (${AREA_MANAGERS_LIST.length})</option>` +
+          AREA_MANAGERS_LIST.map(am => `<option value="${escapeHtml(am)}">${escapeHtml(am)}</option>`).join("");
+        if (AREA_MANAGERS_LIST.includes(prevArea)) areaSel.value = prevArea;
+      }
 
       const curFarmer = fmSel.value;
       const curAct = actSel.value;
 
       const farmerOptionsMap = new Map();
       const actTypesSet = new Set(STANDARD_ACTIVITIES);
-      const sortedClusters = collectExistingClusters();
+      const allClusters = collectExistingClusters();
 
       for (let i = 0; i < adminFarmers.length; i++) {
         const f = adminFarmers[i];
@@ -1461,24 +2367,57 @@
 
       const sortedFarmers = Array.from(farmerOptionsMap.values()).sort((a, b) => a.sortText.localeCompare(b.sortText));
       fmSel.innerHTML = `<option value="ALL">All Farmers / IDs (${sortedFarmers.length})</option>` +
-        sortedFarmers.map(item => `<option value="${item.key.replace(/"/g, "&quot;")}">${item.label}</option>`).join("");
+        sortedFarmers.map(item => `<option value="${escapeHtml(item.key)}">${escapeHtml(item.label)}</option>`).join("");
       if (Array.from(fmSel.options).some(o => o.value === curFarmer)) fmSel.value = curFarmer;
 
       const sortedActs = Array.from(actTypesSet).sort((a, b) => a.localeCompare(b));
       actSel.innerHTML = `<option value="ALL">All Activities (${sortedActs.length})</option>` +
-        sortedActs.map(act => `<option value="${act.replace(/"/g, "&quot;")}">${act}</option>`).join("");
+        sortedActs.map(act => `<option value="${escapeHtml(act)}">${escapeHtml(act)}</option>`).join("");
       if (Array.from(actSel.options).some(o => o.value === curAct)) actSel.value = curAct;
 
-      renderClusterMultiMenu("admin", sortedClusters);
+      renderClusterMultiMenu("admin", allClusters);
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
     }
 
     function resetAdminFilters() {
+      const asstSel = document.getElementById("filterAssistantManager");
+      if (asstSel) asstSel.value = "ALL";
+
+      const areaSel = document.getElementById("filterAreaManager");
+      if (areaSel) areaSel.value = "ALL";
+
       document.getElementById("filterFarmer").value = "ALL";
       document.getElementById("filterActivityType").value = "ALL";
       clearSelectedClusters("admin");
       document.getElementById("filterFromDate").value = "";
       document.getElementById("filterToDate").value = "";
       document.getElementById("filterSearch").value = "";
+      faKmSubState = { cluster: "ALL", month: "", day: "" };
+
+      renderClusterMultiMenu("admin", collectExistingClusters());
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+      renderAdminView();
+    }
+
+    function updateFaKmSubState(field, val) {
+      if (activeAdminTab === "fa_kms") {
+        const clEl = document.getElementById("faKmFilterCluster");
+        const mEl = document.getElementById("faKmFilterMonth");
+        const dEl = document.getElementById("faKmFilterDay");
+        faKmSubState = {
+          cluster: clEl ? clEl.value : faKmSubState.cluster,
+          month: mEl ? mEl.value : faKmSubState.month,
+          day: dEl ? dEl.value : faKmSubState.day
+        };
+      }
+      if (field) faKmSubState[field] = val;
+      renderAdminView();
+    }
+
+    function resetFaKmSubFilters() {
+      faKmSubState = { cluster: "ALL", month: "", day: "" };
       renderAdminView();
     }
 
@@ -1492,10 +2431,22 @@
     }
 
     function switchAdminTab(tab) {
+      if (activeAdminTab === "fa_kms") {
+        const clEl = document.getElementById("faKmFilterCluster");
+        const mEl = document.getElementById("faKmFilterMonth");
+        const dEl = document.getElementById("faKmFilterDay");
+        faKmSubState = {
+          cluster: clEl ? clEl.value : faKmSubState.cluster,
+          month: mEl ? mEl.value : faKmSubState.month,
+          day: dEl ? dEl.value : faKmSubState.day
+        };
+      }
       activeAdminTab = tab;
       document.getElementById("tabBtnAllFarmer").classList.toggle("active", tab === "all_farmer");
+      document.getElementById("tabBtnClusterReport").classList.toggle("active", tab === "cluster_report");
       document.getElementById("tabBtnActivities").classList.toggle("active", tab === "activities");
       document.getElementById("tabBtnHarvests").classList.toggle("active", tab === "harvests");
+      document.getElementById("tabBtnFaKms").classList.toggle("active", tab === "fa_kms");
       document.getElementById("tabBtnFarmers").classList.toggle("active", tab === "farmers");
       renderAdminView();
     }
@@ -1518,6 +2469,19 @@
       const toD = document.getElementById("filterToDate").value;
       const q = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
 
+      if (activeAdminTab === "fa_kms") {
+        const clEl = document.getElementById("faKmFilterCluster");
+        const mEl = document.getElementById("faKmFilterMonth");
+        const dEl = document.getElementById("faKmFilterDay");
+        if (clEl) faKmSubState.cluster = clEl.value;
+        if (mEl) faKmSubState.month = mEl.value;
+        if (dEl) faKmSubState.day = dEl.value;
+      }
+
+      const selSubCluster = (faKmSubState.cluster || "ALL").toLowerCase();
+      const selMonth = (faKmSubState.month || "").trim();
+      const selDay = (faKmSubState.day || "").trim();
+
       const hasClusterFilter = chosenClusters.length > 0;
       const matchesCluster = clVal => {
         if (!hasClusterFilter) return true;
@@ -1527,6 +2491,11 @@
       const activityRows = [];
       const harvestRows = [];
       const farmerRows = [];
+      const rawFaKmRows = [];
+      const allKmClustersSet = new Set();
+
+      const clusterMonthTotalMap = new Map();
+      const clusterDayTotalMap = new Map();
 
       for (let i = 0; i < adminFarmers.length; i++) {
         const f = adminFarmers[i];
@@ -1588,7 +2557,8 @@
                 remarks: `CC: ${h.weightBridge || "-"}`,
                 timeIn: "-",
                 timeOut: "-",
-                kms: "-"
+                kms: "-",
+                kmsDisplay: "-"
               });
             }
           }
@@ -1599,19 +2569,48 @@
           for (let m = 0; m < acts.length; m++) {
             const act = acts[m];
             const actName = (act.activity || "Unspecified").trim();
-            if (selActType !== "ALL" && actName !== selActType) continue;
             const aDate = normalizeDate(act.date);
+            const faName = (act.faName || "Unspecified").trim();
+            const hasKm = hasFaKmsValue(act);
+            const kmNum = hasKm ? parseFaKmsNumber(act) : 0;
+
+            if (hasKm) allKmClustersSet.add(fCluster);
+
+            if (hasKm && aDate) {
+              const cKey = fCluster.toLowerCase();
+              const mKey = aDate.slice(0, 7);
+              clusterMonthTotalMap.set(`${cKey}|${mKey}`, (clusterMonthTotalMap.get(`${cKey}|${mKey}`) || 0) + kmNum);
+              clusterDayTotalMap.set(`${cKey}|${aDate}`, (clusterDayTotalMap.get(`${cKey}|${aDate}`) || 0) + kmNum);
+            }
+
+            if (selActType !== "ALL" && actName !== selActType) continue;
             if (fromD && aDate < fromD) continue;
             if (toD && aDate > toD) continue;
 
-            const faName = (act.faName || "Unspecified").trim();
             const matchedLand = lands.find(l => String(l.landId || "").toLowerCase() === String(act.landId || "").toLowerCase()) || firstLand;
             const resolvedLandId = act.landId || (matchedLand ? matchedLand.landId : "-");
             const resolvedOldId = act.oldLandId || (matchedLand ? getOldLandId(matchedLand) : "-");
             const detailsStr = formatActivityDetails(act);
+            const kmsDisp = hasKm ? formatKmNum(kmNum) : "-";
 
-            if (q && !`${aDate} ${fCluster} ${faName} ${f.name} ${f.owner} ${resolvedLandId} ${resolvedOldId} ${actName} ${act.notes || ""} ${detailsStr}`.toLowerCase().includes(q)) {
+            if (q && !`${aDate} ${fCluster} ${faName} ${f.name} ${f.owner} ${resolvedLandId} ${resolvedOldId} ${actName} ${act.notes || ""} ${detailsStr} ${kmsDisp}`.toLowerCase().includes(q)) {
               continue;
+            }
+
+            if (hasKm) {
+              rawFaKmRows.push({
+                date: aDate || "-",
+                month: aDate ? aDate.slice(0, 7) : "-",
+                cluster: fCluster,
+                faName: faName,
+                farmerName: f.name || "-",
+                ownerId: act.ownerId || f.owner || "-",
+                landId: resolvedLandId || "-",
+                oldLandId: resolvedOldId || "-",
+                activity: actName,
+                kmNum: kmNum,
+                kmsDisplay: kmsDisp
+              });
             }
 
             activityRows.push({
@@ -1631,19 +2630,169 @@
               remarks: act.notes || "-",
               timeIn: act.timeIn || "-",
               timeOut: act.timeOut || "-",
-              kms: act.runningKms || "-"
+              kms: hasKm ? kmNum : "-",
+              kmsDisplay: kmsDisp
             });
           }
         }
       }
 
+      const separateFaKmEntries = rawFaKmRows
+        .filter(r => {
+          if (selSubCluster !== "all" && r.cluster.toLowerCase() !== selSubCluster) return false;
+          if (selMonth && r.month !== selMonth) return false;
+          if (selDay && r.date !== selDay) return false;
+          return true;
+        })
+        .map(r => {
+          const cKey = r.cluster.toLowerCase();
+          const daySum = clusterDayTotalMap.get(`${cKey}|${r.date}`) || r.kmNum;
+          const monthSum = clusterMonthTotalMap.get(`${cKey}|${r.month}`) || r.kmNum;
+          return {
+            ...r,
+            dayTotalKm: daySum,
+            dayTotalDisplay: formatKmNum(daySum),
+            monthTotalKm: monthSum,
+            monthTotalDisplay: formatKmNum(monthSum)
+          };
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
       activityRows.sort((a, b) => b.date.localeCompare(a.date));
       harvestRows.sort((a, b) => b.date.localeCompare(a.date));
       const combinedRows = [...harvestRows, ...activityRows].sort((a, b) => b.date.localeCompare(a.date));
-      return { activityRows, harvestRows, farmerRows, combinedRows };
+      return {
+        activityRows,
+        harvestRows,
+        farmerRows,
+        combinedRows,
+        separateFaKmEntries,
+        allKmClusters: Array.from(allKmClustersSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+      };
     }
 
-    function renderFarmerFocusBanner(activityRows, harvestRows, farmerRows) {
+    function downloadSeparateClusterKmExcel() {
+      if (typeof XLSX === "undefined") {
+        alert("Excel library load avaledu.");
+        return;
+      }
+
+      const { separateFaKmEntries } = getFilteredRecords();
+      if (!separateFaKmEntries.length) {
+        alert("Select chesina Cluster / Area Manager / Date lo download cheyadaniki KM data ledu.");
+        return;
+      }
+
+      const asstSel = document.getElementById("filterAssistantManager")?.value || "All Assistant Managers";
+      const areaSel = document.getElementById("filterAreaManager")?.value || "All Area Managers";
+
+      const clusterSummaryMap = new Map();
+      for (let i = 0; i < separateFaKmEntries.length; i++) {
+        const r = separateFaKmEntries[i];
+        const key = r.cluster;
+        if (!clusterSummaryMap.has(key)) {
+          clusterSummaryMap.set(key, {
+            Assistant_Manager: asstSel,
+            Area_Manager: areaSel,
+            Cluster: r.cluster,
+            Entries_Count: 0,
+            Total_KM: 0
+          });
+        }
+        const item = clusterSummaryMap.get(key);
+        item.Entries_Count += 1;
+        item.Total_KM = Number((item.Total_KM + (Number(r.kmNum) || 0)).toFixed(2));
+      }
+
+      const wb = XLSX.utils.book_new();
+      const wsSummary = XLSX.utils.json_to_sheet(Array.from(clusterSummaryMap.values()));
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Cluster_KM_Summary");
+
+      const detailRows = separateFaKmEntries.map(r => ({
+        Assistant_Manager: asstSel,
+        Area_Manager: areaSel,
+        Cluster: r.cluster,
+        Date: r.date,
+        Month: r.month,
+        Activity: r.activity,
+        KM: Number((Number(r.kmNum) || 0).toFixed(2)),
+        Cluster_Day_Total_KM: Number((Number(r.dayTotalKm) || 0).toFixed(2)),
+        Cluster_Month_Total_KM: Number((Number(r.monthTotalKm) || 0).toFixed(2))
+      }));
+
+      const wsDetail = XLSX.utils.json_to_sheet(detailRows);
+      XLSX.utils.book_append_sheet(wb, wsDetail, "Cluster_Wise_KM");
+
+      const safeAreaPart = areaSel === "ALL" ? "All_AM" : areaSel.replace(/[^a-zA-Z0-9_-]/g, "_");
+      XLSX.writeFile(wb, `Cluster_Wise_KM_${safeAreaPart}_${getLocalTodayIso()}.xlsx`);
+    }
+
+    function renderFaKmsTabContent(entries, allKmClusters) {
+      const totalFilteredKm = entries.reduce((sum, x) => sum + (Number(x.kmNum) || 0), 0);
+      const clOptionsHtml = `<option value="ALL">All Clusters (${allKmClusters.length})</option>` +
+        allKmClusters.map(cl => `<option value="${escapeHtml(cl)}" ${faKmSubState.cluster.toLowerCase() === cl.toLowerCase() ? "selected" : ""}>${escapeHtml(cl)}</option>`).join("");
+
+      const filterBarHtml = `
+        <div class="section-title">
+          <span>🚴 FA Running Kms — Cluster Wise (Day Total & Month Total)</span>
+          <span style="font-size:12px; color:#1d4ed8;">${entries.length} entries • Total: ${escapeHtml(formatKmNum(totalFilteredKm))}</span>
+        </div>
+        <div class="fa-km-filter-row">
+          <label>
+            🌿 Cluster:
+            <select id="faKmFilterCluster" onchange="updateFaKmSubState('cluster', this.value)">
+              ${clOptionsHtml}
+            </select>
+          </label>
+          <label>
+            📅 Month:
+            <input type="month" id="faKmFilterMonth" value="${escapeHtml(faKmSubState.month)}" onchange="updateFaKmSubState('month', this.value)" />
+          </label>
+          <label>
+            📆 Specific Day:
+            <input type="date" id="faKmFilterDay" value="${escapeHtml(faKmSubState.day)}" onchange="updateFaKmSubState('day', this.value)" />
+          </label>
+          <button type="button" class="btn btn-km" style="padding:5px 10px; font-size:11.5px;" onclick="downloadSeparateClusterKmExcel()">📥 Download KM</button>
+          <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="resetFaKmSubFilters()">Clear Cluster/Month/Day</button>
+        </div>
+      `;
+
+      if (!entries.length) {
+        return filterBarHtml + `<div style="text-align:center; color:#64748b; padding:18px;">ఎంచుకున్న Cluster / Month / Day ఫిల్టర్‌లో FA Running Kms రికార్డులు లేవు.</div>`;
+      }
+
+      const sliceRows = entries.slice(0, MAX_DISPLAY_ROWS);
+      const noteHtml = entries.length > MAX_DISPLAY_ROWS
+        ? `<div style="margin-bottom:8px; font-size:12px; color:#1d4ed8; font-weight:700;">మొత్తం ${entries.length} FA Kms రికార్డులలో మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము.</div>`
+        : "";
+
+      return filterBarHtml + noteHtml + `<table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Cluster</th>
+            <th>Activity</th>
+            <th>Activity Kms</th>
+            <th>Cluster Day Total</th>
+            <th>Cluster Month Total (${escapeHtml(faKmSubState.month || "Month")})</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sliceRows.map((r, i) => `<tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(r.date)}</strong></td>
+            <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
+            <td><span class="badge-act">${escapeHtml(r.activity)}</span></td>
+            <td><span class="badge-km">🚴 ${escapeHtml(r.kmsDisplay)}</span></td>
+            <td><span class="badge-km">📅 Day: ${escapeHtml(r.dayTotalDisplay)}</span></td>
+            <td><span class="badge-month-km">🗓️ Month (${escapeHtml(r.month)}): ${escapeHtml(r.monthTotalDisplay)}</span></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    function renderFarmerFocusBanner(activityRows, harvestRows, farmerRows, separateFaKmEntries) {
       const selFarmerKey = document.getElementById("filterFarmer").value;
       const banner = document.getElementById("farmerFocusBanner");
       if (!banner) return;
@@ -1659,18 +2808,20 @@
       for (let i = 0; i < harvestRows.length; i++) totalHarvestTons += (parseFloat(harvestRows[i].tons) || 0);
       let totalAcres = 0;
       for (let i = 0; i < farmerRows.length; i++) totalAcres += (parseFloat(farmerRows[i].acres) || 0);
+      const totalKm = separateFaKmEntries.reduce((sum, x) => sum + (Number(x.kmNum) || 0), 0);
 
       banner.style.display = "block";
       banner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
           <div style="font-size:15px; font-weight:800; color:#065f46;">
-            👨‍🌾 ${fObj ? fObj.name : "Farmer"}
-            <span style="font-size:12px; font-weight:700; color:#047857;">(Owner ID: ${fObj && fObj.owner ? fObj.owner : "-"} • Cluster: ${fObj && fObj.cluster ? fObj.cluster : "-"})</span>
+            👨‍🌾 ${escapeHtml(fObj ? fObj.name : "Farmer")}
+            <span style="font-size:12px; font-weight:700; color:#047857;">(Owner ID: ${escapeHtml(fObj && fObj.owner ? fObj.owner : "-")} • Cluster: ${escapeHtml(fObj && fObj.cluster ? fObj.cluster : "-")})</span>
           </div>
           <div style="font-size:12.5px; color:#1f2937; margin-top:4px;">
             Lands: <strong>${farmerRows.length}</strong> (${totalAcres.toFixed(2)} Ac) •
             Harvesting Entries: <strong>${harvestRows.length}</strong> (<strong>${totalHarvestTons.toFixed(2)} T</strong>) •
-            Field Activities: <strong>${activityRows.length}</strong>
+            Field Activities: <strong>${activityRows.length}</strong> •
+            FA Kms: <strong>${escapeHtml(formatKmNum(totalKm))}</strong>
           </div>
         </div>
         <button class="btn btn-outline" onclick="document.getElementById('filterFarmer').value='ALL'; renderAdminView();">Show All Farmers</button>
@@ -1678,8 +2829,9 @@
     }
 
     function renderAdminView() {
-      const { activityRows, harvestRows, farmerRows, combinedRows } = getFilteredRecords();
-      renderFarmerFocusBanner(activityRows, harvestRows, farmerRows);
+      const { activityRows, harvestRows, farmerRows, combinedRows, separateFaKmEntries, allKmClusters } = getFilteredRecords();
+      renderFarmerFocusBanner(activityRows, harvestRows, farmerRows, separateFaKmEntries);
+      updateHierarchyScopeLabel();
 
       const uniqueClusters = new Set();
       const uniqueFarmers = new Set();
@@ -1699,6 +2851,16 @@
 
       const panel = document.getElementById("adminTablePanel");
 
+      if (activeAdminTab === "cluster_report") {
+        panel.innerHTML = renderClusterWiseReportTab();
+        return;
+      }
+
+      if (activeAdminTab === "fa_kms") {
+        panel.innerHTML = renderFaKmsTabContent(separateFaKmEntries, allKmClusters);
+        return;
+      }
+
       if (activeAdminTab === "all_farmer") {
         if (!combinedRows.length) {
           panel.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px;">ఎంచుకున్న ఫిల్టర్‌లో Harvesting లేదా Activity హిస్టరీ లేదు.</div>`;
@@ -1712,22 +2874,25 @@
           <thead>
             <tr>
               <th>#</th><th>Date</th><th>Type</th><th>Farmer / ID</th><th>Cluster</th>
-              <th>Land ID / Old ID</th><th>Activity / Harvesting Details</th><th>Remarks / CC</th><th>FA / Time</th>
+              <th>Land ID / Old ID</th><th>Activity / Harvesting Details</th><th>Remarks / CC</th><th>FA / Time / Kms</th>
             </tr>
           </thead>
           <tbody>
             ${sliceRows.map((r, i) => {
               const isHarvest = r.recordType === "Harvesting";
+              const kmBadge = r.kmsDisplay && r.kmsDisplay !== "-"
+                ? `<span class="badge-km">🚴 ${escapeHtml(r.kmsDisplay)}</span>`
+                : `<span style="color:#94a3b8; font-size:11px;">Kms: -</span>`;
               return `<tr>
                 <td>${i + 1}</td>
-                <td><strong>${r.date || "-"}</strong></td>
+                <td><strong>${escapeHtml(r.date || "-")}</strong></td>
                 <td><span class="badge-act" style="${isHarvest ? "background:#dcfce7; color:#166534; border-color:#86efac;" : ""}">${isHarvest ? "🌴 Harvesting" : "📋 Activity"}</span></td>
-                <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
-                <td><span class="badge-cluster">${r.cluster}</span></td>
-                <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
-                <td><strong>${r.activity}</strong><br><span style="color:#334155; font-size:11.5px;">${r.details}</span></td>
-                <td>${r.remarks}</td>
-                <td>FA: <strong>${r.faName}</strong><br><span style="color:#64748b; font-size:11px;">In: ${r.timeIn} • Out: ${r.timeOut}</span></td>
+                <td><strong>${escapeHtml(r.farmerName)}</strong><br><span style="color:#64748b;">ID: ${escapeHtml(r.ownerId)}</span></td>
+                <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
+                <td>${escapeHtml(r.landId)}<br><span class="badge-old">Old: ${escapeHtml(r.oldLandId)}</span></td>
+                <td><strong>${escapeHtml(r.activity)}</strong><br><span style="color:#334155; font-size:11.5px;">${escapeHtml(r.details)}</span></td>
+                <td>${escapeHtml(r.remarks)}</td>
+                <td>FA: <strong>${escapeHtml(r.faName)}</strong><br><span style="color:#64748b; font-size:11px;">In: ${escapeHtml(r.timeIn)} • Out: ${escapeHtml(r.timeOut)}</span><br>${kmBadge}</td>
               </tr>`;
             }).join("")}
           </tbody>
@@ -1748,14 +2913,14 @@
           <tbody>
             ${sliceRows.map((r, i) => `<tr>
               <td>${i + 1}</td>
-              <td>${r.date}</td>
-              <td><span class="badge-cluster">${r.cluster}</span></td>
-              <td><strong>${r.faName}</strong></td>
-              <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
-              <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
-              <td><span class="badge-act">${r.activity}</span><br><span style="color:#475569; font-size:11.5px; margin-top:3px; display:inline-block;">${r.details}</span></td>
-              <td>${r.remarks}</td>
-              <td>In: ${r.timeIn}<br>Out: ${r.timeOut}<br>Kms: ${r.kms}</td>
+              <td>${escapeHtml(r.date)}</td>
+              <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
+              <td><strong>${escapeHtml(r.faName)}</strong></td>
+              <td><strong>${escapeHtml(r.farmerName)}</strong><br><span style="color:#64748b;">ID: ${escapeHtml(r.ownerId)}</span></td>
+              <td>${escapeHtml(r.landId)}<br><span class="badge-old">Old: ${escapeHtml(r.oldLandId)}</span></td>
+              <td><span class="badge-act">${escapeHtml(r.activity)}</span><br><span style="color:#475569; font-size:11.5px; margin-top:3px; display:inline-block;">${escapeHtml(r.details)}</span></td>
+              <td>${escapeHtml(r.remarks)}</td>
+              <td>In: ${escapeHtml(r.timeIn)}<br>Out: ${escapeHtml(r.timeOut)}<br><span class="badge-km">🚴 ${escapeHtml(r.kmsDisplay)}</span></td>
             </tr>`).join("")}
           </tbody>
         </table>`;
@@ -1775,13 +2940,13 @@
           <tbody>
             ${sliceRows.map((r, i) => `<tr>
               <td>${i + 1}</td>
-              <td>${r.date}</td>
-              <td><span class="badge-cluster">${r.cluster}</span></td>
-              <td><strong>${r.farmerName}</strong><br><span style="color:#64748b;">ID: ${r.ownerId}</span></td>
-              <td>${r.landId}<br><span class="badge-old">Old: ${r.oldLandId}</span></td>
-              <td>${r.acres}</td>
+              <td>${escapeHtml(r.date)}</td>
+              <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
+              <td><strong>${escapeHtml(r.farmerName)}</strong><br><span style="color:#64748b;">ID: ${escapeHtml(r.ownerId)}</span></td>
+              <td>${escapeHtml(r.landId)}<br><span class="badge-old">Old: ${escapeHtml(r.oldLandId)}</span></td>
+              <td>${escapeHtml(r.acres)}</td>
               <td><strong style="color:#15803d;">${r.tons.toFixed(2)} T</strong></td>
-              <td>${r.cc}</td>
+              <td>${escapeHtml(r.cc)}</td>
             </tr>`).join("")}
           </tbody>
         </table>`;
@@ -1804,16 +2969,16 @@
           <tbody>
             ${sliceRows.map((r, i) => `<tr>
               <td>${i + 1}</td>
-              <td><span class="badge-cluster">${r.cluster}</span></td>
+              <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
               <td>
-                <a href="javascript:void(0)" onclick="selectFarmerFromView('${r.farmerKey.replace(/'/g, "\\'")}')" style="font-weight:700; color:#0f766e; text-decoration:underline;">${r.farmerName}</a>
-                <br><span style="color:#64748b;">ID: ${r.ownerId}</span>
+                <a href="javascript:void(0)" onclick="selectFarmerFromView('${escapeHtml(r.farmerKey).replace(/'/g, "\\'")}')" style="font-weight:700; color:#0f766e; text-decoration:underline;">${escapeHtml(r.farmerName)}</a>
+                <br><span style="color:#64748b;">ID: ${escapeHtml(r.ownerId)}</span>
               </td>
-              <td>${r.phone}</td>
-              <td><strong>${r.landId}</strong></td>
-              <td><span class="badge-old">${r.oldLandId}</span></td>
-              <td>${r.plantYear}</td>
-              <td>${r.acres}</td>
+              <td>${escapeHtml(r.phone)}</td>
+              <td><strong>${escapeHtml(r.landId)}</strong></td>
+              <td><span class="badge-old">${escapeHtml(r.oldLandId)}</span></td>
+              <td>${escapeHtml(r.plantYear)}</td>
+              <td>${escapeHtml(r.acres)}</td>
               <td>H: ${r.harvestCount} • A: ${r.activityCount}</td>
             </tr>`).join("")}
           </tbody>
@@ -1823,14 +2988,51 @@
 
     function exportAdminFilteredExcel() {
       if (typeof XLSX === "undefined") return;
-      const { combinedRows } = getFilteredRecords();
-      if (!combinedRows.length) {
+      const { combinedRows, separateFaKmEntries } = getFilteredRecords();
+      if (!combinedRows.length && !separateFaKmEntries.length) {
         alert("ఎక్స్‌పోర్ట్ చేయడానికి డేటా లేదు.");
         return;
       }
-      const ws = XLSX.utils.json_to_sheet(combinedRows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Farmer_History_Report");
+
+      if (combinedRows.length) {
+        const exportRows = combinedRows.map(r => ({
+          Date: r.date,
+          Type: r.recordType,
+          Cluster: r.cluster,
+          FA_Name: r.faName,
+          Owner_ID: r.ownerId,
+          Farmer_Name: r.farmerName,
+          Land_ID: r.landId,
+          Old_Land_ID: r.oldLandId,
+          Activity: r.activity,
+          Acres: r.acres,
+          Tons: r.tons,
+          CC: r.cc,
+          Time_In: r.timeIn,
+          Time_Out: r.timeOut,
+          FA_Running_Kms: r.kmsDisplay,
+          Details: r.details,
+          Remarks: r.remarks
+        }));
+        const ws1 = XLSX.utils.json_to_sheet(exportRows);
+        XLSX.utils.book_append_sheet(wb, ws1, "Farmer_History_Report");
+      }
+
+      if (separateFaKmEntries.length) {
+        const kmSheetRows = separateFaKmEntries.map(r => ({
+          Date: r.date,
+          Month: r.month,
+          Cluster: r.cluster,
+          Activity: r.activity,
+          Activity_Kms: r.kmsDisplay,
+          Cluster_Day_Total_Kms: r.dayTotalDisplay,
+          Cluster_Month_Total_Kms: r.monthTotalDisplay
+        }));
+        const ws2 = XLSX.utils.json_to_sheet(kmSheetRows);
+        XLSX.utils.book_append_sheet(wb, ws2, "Cluster_Day_Month_Kms");
+      }
+
       XLSX.writeFile(wb, `Admin_Farmer_Report_${getLocalTodayIso()}.xlsx`);
     }
 
@@ -1970,7 +3172,7 @@
 
       const bannerEl = document.getElementById("akDayFruitBanner");
       if (bannerEl) {
-        bannerEl.innerHTML = `📅 ${dateText} • 🌿 ${clText} • ⚖️ ${wbText} — వచ్చిన Fruit: <strong>${totalTons.toFixed(3)} T (${totalKg.toFixed(0)} KG)</strong> • Slips: <strong>${filteredSlips.length}</strong> • FA Linked: <strong>${totalLinkedCnt}</strong>`;
+        bannerEl.innerHTML = `📅 ${escapeHtml(dateText)} • 🌿 ${escapeHtml(clText)} • ⚖️ ${escapeHtml(wbText)} — వచ్చిన Fruit: <strong>${totalTons.toFixed(3)} T (${totalKg.toFixed(0)} KG)</strong> • Slips: <strong>${filteredSlips.length}</strong> • FA Linked: <strong>${totalLinkedCnt}</strong>`;
       }
 
       document.getElementById("akTotalTons").textContent = `${totalTons.toFixed(3)} T`;
@@ -1993,17 +3195,17 @@
           const dStr = resolveRecordDate(r) || "-";
           const cls = r.colorStatus === "green" ? "ak-green" : r.colorStatus === "yellow" ? "ak-yellow" : "ak-red";
           return `<tr>
-            <td>${dStr}</td>
-            <td><strong>${sup}</strong></td>
-            <td>${r.farmerName || "-"}</td>
-            <td>${clLabel}</td>
-            <td><strong>${Number(r.tons || 0).toFixed(3)} T</strong> (${r.netKg || 0} KG)</td>
-            <td>${r.unripeBunches ?? 0}</td>
-            <td>${r.underRipeBunches ?? 0}</td>
-            <td>${r.wasteBunches ?? 0}</td>
-            <td>${r.longSticks ?? 0}</td>
-            <td>${r.ccName || r.wbLoginId || ""} (${r.sapCode || ""})</td>
-            <td><span class="ak-badge ${cls}">${r.statusLabel || (r.colorStatus || "RED").toUpperCase()}</span></td>
+            <td>${escapeHtml(dStr)}</td>
+            <td><strong>${escapeHtml(sup)}</strong></td>
+            <td>${escapeHtml(r.farmerName || "-")}</td>
+            <td>${escapeHtml(clLabel)}</td>
+            <td><strong>${Number(r.tons || 0).toFixed(3)} T</strong> (${escapeHtml(r.netKg || 0)} KG)</td>
+            <td>${escapeHtml(r.unripeBunches ?? 0)}</td>
+            <td>${escapeHtml(r.underRipeBunches ?? 0)}</td>
+            <td>${escapeHtml(r.wasteBunches ?? 0)}</td>
+            <td>${escapeHtml(r.longSticks ?? 0)}</td>
+            <td>${escapeHtml(r.ccName || r.wbLoginId || "")} (${escapeHtml(r.sapCode || "")})</td>
+            <td><span class="ak-badge ${cls}">${escapeHtml(r.statusLabel || (r.colorStatus || "RED").toUpperCase())}</span></td>
           </tr>`;
         }).join("");
       }
@@ -2020,12 +3222,12 @@
           const t = parseFloat(s.tons) || (parseFloat(s.netKg) ? parseFloat(s.netKg) / 1000 : 0);
           const kg = parseFloat(s.netKg) || Math.round(t * 1000);
           return `<tr>
-            <td>${dStr}</td>
-            <td><strong>${sup}</strong></td>
-            <td>${s.farmerName || "-"}</td>
-            <td>${clLabel}</td>
+            <td>${escapeHtml(dStr)}</td>
+            <td><strong>${escapeHtml(sup)}</strong></td>
+            <td>${escapeHtml(s.farmerName || "-")}</td>
+            <td>${escapeHtml(clLabel)}</td>
             <td><strong>${t.toFixed(3)} T</strong> (${kg.toFixed(0)} KG)</td>
-            <td>${s.ccName || s.wbLoginId || ""} (${s.sapCode || ""})</td>
+            <td>${escapeHtml(s.ccName || s.wbLoginId || "")} (${escapeHtml(s.sapCode || "")})</td>
           </tr>`;
         }).join("");
       }
@@ -2074,7 +3276,7 @@
         const prevWb = wbSel.value || "ALL";
         const wbOpts = getWbFilterOptions(cachedSlips, cachedLinked);
         wbSel.innerHTML = `<option value="ALL">All Weighbridges (20)</option>` +
-          wbOpts.map(([id, label]) => `<option value="${id}">${label}</option>`).join("");
+          wbOpts.map(([id, label]) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`).join("");
         if (Array.from(wbSel.options).some(o => o.value === prevWb)) wbSel.value = prevWb;
       }
 
@@ -2096,7 +3298,7 @@
         if (isAdminAuthenticated && !document.hidden && !isSyncingNow && !isFetchingCloud) {
           autoFetchAllClustersFromCloud(false);
         }
-      }, 60000);
+      }, 15000);
     });
   </script>
 </body>
