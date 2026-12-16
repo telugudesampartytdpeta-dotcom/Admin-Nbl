@@ -7,32 +7,35 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
       --ink: #0f172a;
-      --muted: #475569;
-      --line: #dbe3ec;
-      --brand: #047857;
-      --brand-dark: #065f46;
-      --brand-light: #d1fae5;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #059669;
+      --brand-dark: #047857;
+      --brand-light: #ecfdf5;
       --navy: #0f172a;
-      --blue: #1d4ed8;
-      --amber: #b45309;
-      --danger: #dc2626;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.10);
+      --blue: #2563eb;
+      --indigo: #4f46e5;
+      --amber: #d97706;
+      --danger: #e11d48;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.12);
       --radius: 14px;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
       font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.45;
+      line-height: 1.4;
+      font-size: 13px;
     }
 
     /* Login Screen */
@@ -49,8 +52,8 @@
       background: var(--surface);
       width: 100%;
       max-width: 410px;
-      padding: 30px 26px;
-      border-radius: 18px;
+      padding: 28px 24px;
+      border-radius: 20px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
@@ -59,43 +62,44 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--brand-light);
-      color: var(--brand-dark);
-      font-size: 11.5px;
+      background: #d1fae5;
+      color: #065f46;
+      font-size: 11px;
       font-weight: 800;
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 10px;
+      letter-spacing: 0.3px;
     }
 
     .login-card h2 {
       margin: 0 0 6px;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       color: var(--ink);
     }
 
     .login-card p {
-      margin: 0 0 20px;
-      font-size: 13px;
+      margin: 0 0 16px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
     .login-card label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 6px;
+      color: #334155;
+      margin-bottom: 5px;
     }
 
     .login-card input {
       width: 100%;
       padding: 11px 13px;
       border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 14px;
-      margin-bottom: 15px;
+      margin-bottom: 14px;
       background: #f8fafc;
       transition: border-color 0.15s, background 0.15s;
     }
@@ -106,196 +110,487 @@
       background: #ffffff;
     }
 
+    .am-demo-hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 11.5px;
+      color: #334155;
+    }
+
+    /* Buttons */
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--brand); color: #fff; }
     .btn-primary:hover { background: var(--brand-dark); }
     .btn-km { background: var(--blue); color: #fff; }
-    .btn-km:hover { background: #1e40af; }
+    .btn-km:hover { background: #1d4ed8; }
     .btn-save { background: #0f766e; color: #fff; }
     .btn-save:hover { background: #115e59; }
-    .btn-report { background: #4338ca; color: #fff; }
-    .btn-report:hover { background: #3730a3; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-indigo:hover { background: #4338ca; }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid #cbd5e1; }
     .btn-outline:hover { background: #f8fafc; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
+    .btn-danger:hover { background: #be123c; }
 
-    /* Topbar & Shell */
+    /* Topbar & Quick Action Strip */
     #adminAppShell { display: none; }
 
     header.topbar {
-      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
-      padding: 13px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      padding: 11px 14px;
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
     }
 
-    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
-    .brand-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .topbar-main-row {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .container { max-width: 1320px; margin: 0 auto; padding: 18px 16px 36px; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
 
-    /* KPI Grid */
+    .brand-logo-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-utility-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .top-pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .top-pill-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .top-pill-btn.logout {
+      background: rgba(225, 29, 72, 0.85);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .quick-tools-strip {
+      max-width: 1320px;
+      margin: 9px auto 0;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .quick-tools-strip::-webkit-scrollbar { display: none; }
+
+    .qt-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .qt-km { background: #2563eb; }
+    .qt-wb { background: #059669; }
+    .qt-creds { background: #4f46e5; }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 14px 12px 34px; }
+
+    /* Sleek 2x2 KPI Grid on Mobile, 4-Col on Desktop */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
     }
 
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-top: 4px solid var(--brand);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow-sm);
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .kpi-val { font-size: 23px; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--brand);
+    }
 
-    /* Hierarchy & Filter Bars */
-    .hierarchy-bar,
-    .filter-bar {
+    .kpi-card.kpi-blue::before { background: #2563eb; }
+    .kpi-card.kpi-indigo::before { background: #4f46e5; }
+    .kpi-card.kpi-amber::before { background: #d97706; }
+
+    .kpi-text-wrap { min-width: 0; }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .kpi-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      color: #059669;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .kpi-card.kpi-blue .kpi-icon-badge { background: #eff6ff; color: #2563eb; }
+    .kpi-card.kpi-indigo .kpi-icon-badge { background: #eef2ff; color: #4f46e5; }
+    .kpi-card.kpi-amber .kpi-icon-badge { background: #fffbeb; color: #d97706; }
+
+    /* Modern Section Cards */
+    .card-box {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 12px 15px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 14px;
+      border-radius: 15px;
+      padding: 13px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
     }
 
-    .hierarchy-bar {
-      background: #f8fafc;
-      border-color: #cbd5e1;
+    .card-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
     }
 
-    /* Saved Clusters Quick Picker Strip */
+    .card-box-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-box-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #059669;
+      background: #ecfdf5;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Compact 2-Column Form Grid */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-stack.span-2 {
+      grid-column: span 2;
+    }
+
+    .field-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .ctrl-input,
+    .ctrl-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #f8fafc;
+      color: var(--ink);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .ctrl-input:focus,
+    .ctrl-select:focus {
+      outline: none;
+      border-color: var(--brand);
+      background: #ffffff;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .btn-row-3 { grid-template-columns: 1fr; }
+    }
+
+    .search-reset-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    /* Assistant Manager -> Area Managers Picker Box */
+    .am-mapping-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .am-mapping-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .am-mapping-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #312e81;
+    }
+
+    .am-checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      max-height: 195px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    @media (min-width: 768px) {
+      .am-checklist-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .am-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .am-check-item input { margin: 0; cursor: pointer; }
+
+    /* Saved Clusters Quick Picker Strip + Dropdown */
     .saved-clusters-strip {
       width: 100%;
-      margin-top: 6px;
+      margin-top: 10px;
       padding-top: 9px;
       border-top: 1px dashed #cbd5e1;
       display: none;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
+      justify-content: space-between;
     }
 
-    .saved-clusters-strip.visible {
-      display: flex;
+    .saved-clusters-strip.visible { display: flex; }
+
+    .sc-left-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .sc-strip-title {
       font-size: 11.5px;
       font-weight: 800;
       color: #065f46;
-      margin-right: 4px;
     }
 
-    .sc-chip {
-      border: 1.5px solid #94a3b8;
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.12s ease;
+    .sc-dropdown-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 175px;
+      max-width: 280px;
     }
 
-    .sc-chip:hover {
-      border-color: #047857;
+    .sc-cluster-select {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 1.5px solid #059669;
+      border-radius: 9px;
       background: #ecfdf5;
+      color: #064e3b;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    .sc-chip.active {
-      background: #047857;
+    .sc-cluster-select:focus {
+      outline: none;
+      background: #ffffff;
       border-color: #047857;
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.25);
     }
 
     .sc-chip-all {
-      border-color: #1d4ed8;
-      color: #1d4ed8;
+      border: 1.5px solid #2563eb;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #2563eb;
       background: #eff6ff;
     }
 
     .sc-chip-all.active {
-      background: #1d4ed8;
-      border-color: #1d4ed8;
+      background: #2563eb;
+      border-color: #2563eb;
       color: #ffffff;
     }
 
-    .filter-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      position: relative;
-    }
-
-    .filter-bar select,
-    .filter-bar input,
-    .hierarchy-bar select {
-      padding: 8px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      font-size: 13px;
-      background: #ffffff;
-      color: var(--ink);
-    }
-
-    .filter-bar select:focus,
-    .filter-bar input:focus,
-    .hierarchy-bar select:focus {
-      outline: none;
-      border-color: var(--brand);
-    }
-
     /* Multi-select Cluster Dropdown */
-    .cl-ms-wrap { position: relative; display: inline-block; }
+    .cl-ms-wrap { position: relative; width: 100%; }
     .cl-ms-btn {
-      padding: 8px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      background: #ffffff;
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
       color: var(--ink);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      min-width: 185px;
       text-align: left;
-      display: inline-flex;
+      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
@@ -306,8 +601,9 @@
       position: absolute;
       top: calc(100% + 5px);
       left: 0;
-      min-width: 260px;
-      max-height: 300px;
+      min-width: 250px;
+      width: 100%;
+      max-height: 280px;
       overflow-y: auto;
       background: #ffffff;
       border: 1px solid #94a3b8;
@@ -345,7 +641,7 @@
       gap: 8px;
       padding: 6px 8px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       color: var(--ink);
@@ -362,6 +658,25 @@
       border-radius: 999px;
     }
 
+    .history-nav-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      border: 1.5px solid #4f46e5;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #eef2ff;
+      color: #312e81;
+      cursor: pointer;
+    }
+
+    .history-nav-select:focus {
+      outline: none;
+      border-color: #3730a3;
+      background: #ffffff;
+    }
+
     /* Focus Banner */
     .farmer-focus-banner {
       display: none;
@@ -369,46 +684,24 @@
       border: 1px solid #6ee7b7;
       border-left: 5px solid var(--brand);
       border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
     }
 
-    .cluster-cards {
-      display: none !important;
-    }
-
-    /* Tabs & Panel */
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 9px 15px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: var(--surface);
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--brand);
-      color: #fff;
-      border-color: var(--brand);
-    }
-
+    /* Table Panel */
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 15px;
+      border-radius: 15px;
+      padding: 13px;
       overflow-x: auto;
       box-shadow: var(--shadow-sm);
       margin-bottom: 16px;
     }
 
     .section-title {
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--ink);
       margin: 0 0 10px;
@@ -419,6 +712,7 @@
       gap: 8px;
     }
 
+    .act-history-filter-row,
     .fa-km-filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -427,19 +721,23 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 12px;
+      padding: 8px 10px;
+      margin-bottom: 11px;
     }
 
+    .act-history-filter-row label,
     .fa-km-filter-row label {
       font-size: 11.5px;
       font-weight: 700;
       color: #334155;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
+    .act-history-filter-row select,
+    .act-history-filter-row input,
     .fa-km-filter-row select,
     .fa-km-filter-row input {
       padding: 6px 9px;
@@ -450,17 +748,17 @@
       color: var(--ink);
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { background: var(--surface-soft); font-weight: 800; color: #334155; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 800; color: #334155; font-size: 11.5px; }
 
     .badge-cluster {
       background: #e0f2fe;
       color: #0369a1;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 11px;
+      font-size: 10.5px;
       display: inline-block;
     }
 
@@ -468,9 +766,9 @@
       background: #f0fdfa;
       color: #0f766e;
       border: 1px solid #99f6e4;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       display: inline-block;
     }
@@ -479,9 +777,9 @@
       background: #eff6ff;
       color: #1d4ed8;
       border: 1px solid #bfdbfe;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       display: inline-block;
     }
@@ -490,9 +788,9 @@
       background: #ecfdf5;
       color: #065f46;
       border: 1px solid #6ee7b7;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       display: inline-block;
     }
@@ -501,15 +799,15 @@
       background: #f1f5f9;
       color: #334155;
       border: 1px solid #cbd5e1;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       display: inline-block;
       margin-top: 2px;
     }
 
-    /* Weighbridge Slide Drawer */
+    /* Slide-Out Drawer */
     .wb-slide-backdrop {
       display: none;
       position: fixed;
@@ -535,43 +833,52 @@
     .wb-slide-header {
       background: #0f172a;
       color: #fff;
-      padding: 14px 18px;
+      padding: 13px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .wb-slide-header h3 { margin: 0; font-size: 16px; font-weight: 800; }
-    .wb-slide-body { padding: 16px; overflow-y: auto; flex: 1; }
+    .wb-slide-header h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .wb-slide-body { padding: 14px; overflow-y: auto; flex: 1; }
     .ak-filter-grid {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      align-items: flex-end;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 10px;
       margin-bottom: 12px;
     }
+    @media (min-width: 768px) {
+      .ak-filter-grid { grid-template-columns: repeat(4, 1fr); }
+    }
     .ak-field { display: flex; flex-direction: column; gap: 3px; }
-    .ak-field label { font-size: 10.5px; font-weight: 800; color: #475569; }
+    .ak-field label { font-size: 10px; font-weight: 800; color: #475569; text-transform: uppercase; }
     .ak-select, .ak-date {
-      padding: 7px 10px;
+      width: 100%;
+      padding: 7px 9px;
       border: 1px solid #94a3b8;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       background: #ffffff;
       color: #0f172a;
+    }
+    .ak-actions-row {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
     }
     .ak-btn {
       background: #0f766e;
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12.5px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -580,8 +887,8 @@
       color: #0f172a;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12.5px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -590,184 +897,281 @@
       border: 1px solid #6ee7b7;
       border-left: 4px solid #0f766e;
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 12.5px;
+      padding: 9px 11px;
+      margin-bottom: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: #064e3b;
     }
     .ak-stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    @media (min-width: 768px) {
+      .ak-stats { grid-template-columns: repeat(4, 1fr); }
     }
     .ak-stat {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
     }
-    .ak-lbl { font-size: 11.5px; color: #64748b; font-weight: 700; }
-    .ak-val { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+    .ak-lbl { font-size: 11px; color: #64748b; font-weight: 700; }
+    .ak-val { font-size: 17px; font-weight: 800; color: #0f766e; margin-top: 2px; }
     .ak-val.teal { color: #0f766e; }
     .ak-val.green { color: #15803d; }
     .ak-pct-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 7px;
+      margin-bottom: 12px;
     }
     .ak-pct-card {
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12.5px;
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 11.5px;
       font-weight: 800;
       border: 1px solid transparent;
+      text-align: center;
     }
     .ak-pct-green { background: #dcfce7; border-color: #16a34a; color: #14532d; }
     .ak-pct-yellow { background: #fef9c3; border-color: #eab308; color: #713f12; }
     .ak-pct-red { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
-    .ak-sub-title { font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 12px 0 6px; }
+    .ak-sub-title { font-size: 13px; font-weight: 800; color: #1e293b; margin: 12px 0 6px; }
     .ak-table-wrap { overflow-x: auto; }
-    .ak-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ak-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
     .ak-table th, .ak-table td { border-bottom: 1px solid #e2e8f0; padding: 7px 8px; text-align: left; }
     .ak-table th { background: #f1f5f9; font-weight: 800; }
     .ak-badge {
       padding: 2px 7px;
       border-radius: 999px;
       color: #fff;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       display: inline-block;
     }
     .ak-green { background: #16a34a; }
     .ak-yellow { background: #ca8a04; }
     .ak-red { background: #dc2626; }
-    @media (max-width: 620px) {
-      .ak-pct-bar { grid-template-columns: 1fr; }
-    }
   </style>
 </head>
 <body>
 
   <div id="adminLoginScreen">
     <div class="login-card">
-      <div class="login-badge">🌴 NBL ADMIN PORTAL</div>
-      <h2>Admin Login</h2>
-      <p>Admin ID (<strong>Nbl</strong>) మరియు Password (<strong>Admin123</strong>) ఎంటర్ చేసి Login చేయండి.</p>
-      <label for="adminUserInput">Admin ID</label>
-      <input type="text" id="adminUserInput" value="Nbl" placeholder="Enter Admin ID (Nbl)" autocomplete="username" />
+      <div class="login-badge">🌴 NBL ADMIN & AREA MANAGER PORTAL</div>
+      <h2>Portal Login</h2>
+      <p>Admin (<strong>Nbl</strong>) లేదా <strong>Area Manager</strong> Login ID & Password తో Login చేయండి.</p>
+      <label for="adminUserInput">Login ID</label>
+      <input type="text" id="adminUserInput" value="Nbl" placeholder="Enter Admin ID or Area Manager ID" autocomplete="username" />
       <label for="adminPassInput">Password</label>
-      <input type="password" id="adminPassInput" value="Admin123" placeholder="Enter Password (Admin123)" autocomplete="current-password" onkeydown="if(event.key==='Enter') doAdminLogin()" />
-      <button class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;" onclick="doAdminLogin()">🔐 Admin Login</button>
+      <input type="password" id="adminPassInput" value="Admin123" placeholder="Enter Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doAdminLogin()" />
+      <button class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;" onclick="doAdminLogin()">🔐 Login</button>
+      <div class="am-demo-hint">
+        <strong>Area Manager Login Format:</strong> ID = <code>am_govind</code>, <code>am_jagadeesh</code>, <code>am_gogireddy</code> ... • Default Password = <code>Area@123</code> (Admin login lo <strong>AM Logins</strong> button dwara marachukovachu).
+      </div>
     </div>
   </div>
 
   <div id="adminAppShell">
     <header class="topbar">
-      <div>
-        <div class="brand-title">🌴 Cluster Admin Control Center</div>
-        <div class="brand-sub" id="adminSessionInfo">Logged in as Admin (Nbl) • Fast Cache & Live Sync</div>
+      <div class="topbar-main-row">
+        <div class="brand-wrap">
+          <div class="brand-logo-box">🌴</div>
+          <div style="min-width:0;">
+            <div class="brand-title">NBL Admin Control</div>
+            <div class="brand-sub" id="adminSessionInfo">Admin (Nbl) • Fast Cache & Cloud Sync</div>
+          </div>
+        </div>
+        <div class="top-utility-btns">
+          <button class="top-pill-btn" id="btnSyncNow" onclick="syncEverythingAdmin(true)">🔄 Sync</button>
+          <button class="top-pill-btn" onclick="exportAdminFilteredExcel()">📤 Excel</button>
+          <button class="top-pill-btn logout" onclick="doAdminLogout()">Logout</button>
+        </div>
       </div>
-      <div class="top-actions">
-        <button class="btn btn-report" onclick="openClusterWiseReportView()">📊 Cluster Wise Report</button>
-        <button class="btn btn-km" onclick="downloadSeparateClusterKmExcel()">📥 Download KM (Cluster Wise)</button>
-        <button class="btn btn-primary" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
-        <button class="btn btn-outline" id="btnSyncNow" onclick="syncEverythingAdmin(true)">🔄 Sync Now</button>
-        <button class="btn btn-outline" onclick="exportAdminFilteredExcel()">📤 Export Excel</button>
-        <button class="btn btn-danger" onclick="doAdminLogout()">Logout</button>
+
+      <div class="quick-tools-strip">
+        <button class="qt-btn qt-km" onclick="downloadSeparateClusterKmExcel()">📥 Download KM</button>
+        <button class="qt-btn qt-wb" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
+        <button type="button" class="qt-btn qt-creds" id="btnTopAmLogins" onclick="openAmCredentialsSlide()">🔑 AM Logins</button>
       </div>
     </header>
 
     <div class="container">
+      <!-- Sleek 2x2 KPI Cards -->
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Clusters</div><div class="kpi-val" id="kpiClusters">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">Farmers</div><div class="kpi-val" id="kpiFarmers">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">Lands (Plots)</div><div class="kpi-val" id="kpiLands">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">Total Acres</div><div class="kpi-val" id="kpiAcres">0.00</div></div>
+        <div class="kpi-card">
+          <div class="kpi-text-wrap">
+            <div class="kpi-label">Clusters</div>
+            <div class="kpi-val" id="kpiClusters">0</div>
+          </div>
+          <div class="kpi-icon-badge">🌿</div>
+        </div>
+
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-text-wrap">
+            <div class="kpi-label">Farmers</div>
+            <div class="kpi-val" id="kpiFarmers">0</div>
+          </div>
+          <div class="kpi-icon-badge">👨‍🌾</div>
+        </div>
+
+        <div class="kpi-card kpi-indigo">
+          <div class="kpi-text-wrap">
+            <div class="kpi-label">Lands (Plots)</div>
+            <div class="kpi-val" id="kpiLands">0</div>
+          </div>
+          <div class="kpi-icon-badge">🗺️</div>
+        </div>
+
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-text-wrap">
+            <div class="kpi-label">Total Acres</div>
+            <div class="kpi-val" id="kpiAcres">0.00</div>
+          </div>
+          <div class="kpi-icon-badge">📐</div>
+        </div>
       </div>
 
-      <!-- Assistant Managers (2) + Area Managers + Cloud-Saved Cluster Selection -->
-      <div class="hierarchy-bar">
-        <span style="font-size:12px; font-weight:800; color:#0f172a;">🧭 Hierarchy:</span>
-
-        <div class="filter-group">
-          <label for="filterAssistantManager" style="font-size:12px; font-weight:700;">Assistant Manager:</label>
-          <select id="filterAssistantManager" onchange="onAssistantManagerChange()" style="min-width:175px; font-weight:600;">
-            <option value="ALL">All Assistant Managers (2)</option>
-          </select>
+      <!-- Hierarchy, Assistant Manager -> Area Managers Mapping & Cluster Filter Card -->
+      <div class="card-box">
+        <div class="card-box-header">
+          <span class="card-box-title">🧭 Hierarchy, AM Mapping & Area Clusters</span>
+          <span class="card-box-meta" id="hierarchyScopeInfo">14 Area Managers • Active: All</span>
         </div>
 
-        <div class="filter-group">
-          <label for="filterAreaManager" style="font-size:12px; font-weight:700;">Area Manager:</label>
-          <select id="filterAreaManager" onchange="onAreaManagerChange()" style="min-width:195px; font-weight:600;">
-            <option value="ALL">All Area Managers</option>
-          </select>
-        </div>
+        <div class="form-grid-2">
+          <div class="field-stack">
+            <label class="field-lbl" for="filterAssistantManager">Assistant Manager</label>
+            <select id="filterAssistantManager" class="ctrl-select" onchange="onAssistantManagerChange()">
+              <option value="ALL">All Assistant Managers (2)</option>
+            </select>
+          </div>
 
-        <div class="filter-group">
-          <label for="adminClMsBtn" style="font-size:12px; font-weight:700;">Clusters:</label>
-          <div class="cl-ms-wrap" data-ms-owner="admin">
-            <button type="button" class="cl-ms-btn" id="adminClMsBtn" onclick="toggleClusterMultiMenu('admin', event)">
-              <span id="adminClMsLabel">All Clusters</span>
-              <span>▾</span>
-            </button>
-            <div class="cl-ms-menu" id="adminClMsMenu"></div>
+          <div class="field-stack">
+            <label class="field-lbl" for="filterAreaManager">Area Manager</label>
+            <select id="filterAreaManager" class="ctrl-select" onchange="onAreaManagerChange()">
+              <option value="ALL">All Area Managers</option>
+            </select>
+          </div>
+
+          <div class="field-stack span-2">
+            <label class="field-lbl" for="adminClMsBtn">Assign / Filter Clusters</label>
+            <div class="cl-ms-wrap" data-ms-owner="admin">
+              <button type="button" class="cl-ms-btn" id="adminClMsBtn" onclick="toggleClusterMultiMenu('admin', event)">
+                <span id="adminClMsLabel">All Clusters</span>
+                <span>▾</span>
+              </button>
+              <div class="cl-ms-menu" id="adminClMsMenu"></div>
+            </div>
           </div>
         </div>
 
-        <button type="button" class="btn btn-save" id="btnSaveAreaClusters" onclick="saveSelectedClustersForAreaManager()">💾 Save Area Clusters</button>
-        <button type="button" class="btn btn-report" onclick="openClusterWiseReportView()">📊 Cluster Wise Report</button>
+        <!-- Assistant Manager -> Area Managers Assignment Box (visible when an Assistant Manager is selected) -->
+        <div id="asstManagerAreaAssignBox" class="am-mapping-box" style="display:none;">
+          <div class="am-mapping-head">
+            <span class="am-mapping-title" id="amAssignTitle">👥 Assign Area Managers to Assistant Manager</span>
+            <button type="button" class="btn btn-indigo" style="padding:5px 10px; font-size:11px;" id="btnSaveAsstAreaManagers" onclick="saveAreaManagersForAssistantManager()">
+              💾 Save AM Mapping
+            </button>
+          </div>
+          <div id="amChecklistGrid" class="am-checklist-grid"></div>
+        </div>
 
-        <span id="hierarchyScopeInfo" style="font-size:11.5px; color:#047857; font-weight:700; margin-left:auto;">
-          2 Assistant Managers • 14 Area Managers • Cloud Synced
-        </span>
+        <div class="btn-row-2" id="adminActionButtonsRow">
+          <button type="button" class="btn btn-save" id="btnSaveAreaClusters" onclick="saveSelectedClustersForAreaManager()">💾 Save Area Clusters</button>
+          <button type="button" class="btn btn-km" onclick="downloadSeparateClusterKmExcel()">📥 Download KM</button>
+        </div>
 
-        <!-- Saved Clusters Quick Sub-Selector Strip -->
+        <!-- Saved Clusters Dropdown + All Selector Strip -->
         <div id="savedClustersStrip" class="saved-clusters-strip"></div>
       </div>
 
-      <div class="filter-bar">
-        <div class="filter-group">
-          <label for="filterFarmer" style="font-size:12px; font-weight:700;">👨‍🌾 Farmer / Owner ID:</label>
-          <select id="filterFarmer" onchange="renderAdminView()" style="min-width:210px; font-weight:600;">
-            <option value="ALL">All Farmers / IDs</option>
-          </select>
+      <!-- Compact Search & Date Filter Card -->
+      <div class="card-box">
+        <div class="card-box-header">
+          <span class="card-box-title">🔍 Farmer & Date Filter</span>
+          <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:11px;" onclick="resetAdminFilters()">Reset All</button>
         </div>
 
-        <div class="filter-group">
-          <label for="filterActivityType" style="font-size:12px; font-weight:700;">📌 Activity Filter:</label>
-          <select id="filterActivityType" onchange="renderAdminView()" style="min-width:190px;">
-            <option value="ALL">All Activities</option>
-          </select>
+        <div class="form-grid-2">
+          <div class="field-stack span-2">
+            <label class="field-lbl" for="filterFarmer">👨‍🌾 Farmer / Owner ID</label>
+            <select id="filterFarmer" class="ctrl-select" onchange="renderAdminView()">
+              <option value="ALL">All Farmers / IDs</option>
+            </select>
+          </div>
+
+          <div class="field-stack">
+            <label class="field-lbl" for="filterFromDate">From Date</label>
+            <input type="date" id="filterFromDate" class="ctrl-input" onchange="renderAdminView()" />
+          </div>
+
+          <div class="field-stack">
+            <label class="field-lbl" for="filterToDate">To Date</label>
+            <input type="date" id="filterToDate" class="ctrl-input" onchange="renderAdminView()" />
+          </div>
         </div>
 
-        <input type="date" id="filterFromDate" onchange="renderAdminView()" title="From Date" />
-        <input type="date" id="filterToDate" onchange="renderAdminView()" title="To Date" />
+        <div class="search-reset-row">
+          <input type="text" id="filterSearch" class="ctrl-input" oninput="debouncedRenderAdminView()" placeholder="Search Farmer / Owner ID / Land ID / Old ID / Activity / Kms..." />
+        </div>
+      </div>
 
-        <input type="text" id="filterSearch" oninput="debouncedRenderAdminView()" placeholder="Farmer / Owner ID / Land ID / Old Land ID / Activity / FA / Kms..." style="flex:1; min-width:200px;" />
-
-        <button class="btn btn-outline" onclick="resetAdminFilters()">Reset</button>
+      <!-- View Switcher Card -->
+      <div class="card-box">
+        <div class="field-stack">
+          <label class="field-lbl" for="historyNavDropdown">📋 Select History / Report View</label>
+          <select id="historyNavDropdown" class="history-nav-select" onchange="onHistoryNavDropdownChange(this.value)">
+            <option value="activities">📋 Activity History</option>
+            <option value="harvests">🌴 Harvesting History</option>
+            <option value="all_farmer" selected>🗂️ Complete History (Harvesting + Activities)</option>
+            <option value="fa_kms">🚴 FA Running Kms (Cluster Wise)</option>
+            <option value="farmers">👨‍🌾 Farmers & Lands</option>
+            <option value="weighbridge_slide">⚖️ Weighbridge Slide</option>
+          </select>
+        </div>
       </div>
 
       <div id="farmerFocusBanner" class="farmer-focus-banner"></div>
 
-      <div class="cluster-cards" id="clusterSummaryCards"></div>
-
-      <div class="tabs">
-        <button class="tab-btn active" id="tabBtnAllFarmer" onclick="switchAdminTab('all_farmer')">🗂️ Complete History (Harvesting + Activities)</button>
-        <button class="tab-btn" id="tabBtnClusterReport" onclick="switchAdminTab('cluster_report')">📊 Cluster Wise Report</button>
-        <button class="tab-btn" id="tabBtnActivities" onclick="switchAdminTab('activities')">📋 Activities History</button>
-        <button class="tab-btn" id="tabBtnHarvests" onclick="switchAdminTab('harvests')">🌴 Harvesting History</button>
-        <button class="tab-btn" id="tabBtnFaKms" onclick="switchAdminTab('fa_kms')">🚴 FA Running Kms (Cluster Wise)</button>
-        <button class="tab-btn" id="tabBtnFarmers" onclick="switchAdminTab('farmers')">👨‍🌾 Farmers & Lands</button>
-        <button class="tab-btn" id="tabBtnWeighbridge" onclick="openWeighbridgeSlide()">⚖️ Weighbridge Slide</button>
-      </div>
-
       <div class="panel" id="adminTablePanel"></div>
     </div>
   </div>
+
+  <!-- Area Manager Login ID & Password Drawer -->
+  <div id="amCredsBackdrop" class="wb-slide-backdrop" onclick="closeAmCredentialsSlide()"></div>
+  <aside id="amCredsPanel" class="wb-slide-panel" aria-label="Area Manager Login Credentials">
+    <div class="wb-slide-header">
+      <h3>🔑 Area Manager Login IDs & Passwords</h3>
+      <button type="button" class="btn btn-danger" onclick="closeAmCredentialsSlide()">✕ Close</button>
+    </div>
+    <div class="wb-slide-body">
+      <div class="ak-day-banner">
+        Prati Area Manager ki separate <strong>Login ID</strong> mariyu <strong>Password</strong> ikkada set chesi <strong>Save All AM Logins</strong> nokkandi. Area Manager login ayithe vaariki assign ayina clusters matrame kanipistayi.
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-save" id="btnSaveAllAmCreds" onclick="saveAllAreaManagerCredentials()">💾 Save All AM Logins</button>
+        <button type="button" class="btn btn-outline" onclick="resetDefaultAmCredentials()">Reset Defaults (Area@123)</button>
+      </div>
+      <div class="ak-table-wrap">
+        <table class="ak-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Area Manager</th>
+              <th>Login ID</th>
+              <th>Password</th>
+              <th>Assigned Clusters</th>
+            </tr>
+          </thead>
+          <tbody id="amCredsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </aside>
 
   <!-- Weighbridge Slide-Out Drawer -->
   <div id="wbSlideBackdrop" class="wb-slide-backdrop" onclick="closeWeighbridgeSlide()"></div>
@@ -806,9 +1210,11 @@
           <input type="date" id="akToDate" class="ak-date" onchange="renderFilteredAdminView()" />
         </div>
 
-        <button type="button" class="ak-btn-light" onclick="setTodayInWbSlide()">Today Fruit</button>
-        <button type="button" class="ak-btn-light" onclick="resetWbSlideFilters()">Clear</button>
-        <button type="button" class="ak-btn" id="akRefreshBtn" onclick="refreshAdminKataAddon(true)">🔄 Refresh</button>
+        <div class="ak-actions-row">
+          <button type="button" class="ak-btn-light" onclick="setTodayInWbSlide()">Today Fruit</button>
+          <button type="button" class="ak-btn-light" onclick="resetWbSlideFilters()">Clear</button>
+          <button type="button" class="ak-btn" id="akRefreshBtn" onclick="refreshAdminKataAddon(true)">🔄 Refresh</button>
+        </div>
       </div>
 
       <div class="ak-day-banner" id="akDayFruitBanner">
@@ -892,6 +1298,8 @@
     const ADMIN_DATA_KEY = "nbl_admin_master_farmers_v1";
     const ADMIN_CACHE_META_KEY = "nbl_admin_cache_meta_v1";
     const AREA_MANAGERS_CLUSTERS_KEY = "nbl_area_managers_clusters_v1";
+    const ASST_MANAGER_AREAS_KEY = "nbl_asst_manager_areas_v1";
+    const AM_CREDENTIALS_KEY = "nbl_area_manager_credentials_v1";
     const ADMIN_FIREBASE_DB_URL = "https://oilpam-tracker-default-rtdb.firebaseio.com";
     const WB_CREDS_KEY = "nbl_20_weighbridge_creds_v1";
     const MAX_DISPLAY_ROWS = 50;
@@ -918,8 +1326,177 @@
       "V Bhanu Chandra"
     ];
 
+    function buildDefaultAmCredentials() {
+      const creds = {};
+      AREA_MANAGERS_LIST.forEach((am, idx) => {
+        const cleanSlug = am
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 14);
+        creds[am] = {
+          loginId: `am_${cleanSlug || (idx + 1)}`,
+          password: "Area@123"
+        };
+      });
+      return creds;
+    }
+
+    function normalizeAmCredentials(rawObj) {
+      const defaults = buildDefaultAmCredentials();
+      const out = { ...defaults };
+      if (rawObj && typeof rawObj === "object") {
+        AREA_MANAGERS_LIST.forEach(am => {
+          const entry = rawObj[am];
+          if (entry && typeof entry === "object") {
+            const lid = String(entry.loginId || "").trim();
+            const pw = String(entry.password || "").trim();
+            if (lid) out[am].loginId = lid;
+            if (pw) out[am].password = pw;
+          }
+        });
+      }
+      return out;
+    }
+
+    function loadAmCredentials() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(AM_CREDENTIALS_KEY) || "{}");
+        return normalizeAmCredentials(raw);
+      } catch (_) {
+        return buildDefaultAmCredentials();
+      }
+    }
+
+    function persistAmCredentialsLocal(credsObj) {
+      try {
+        localStorage.setItem(AM_CREDENTIALS_KEY, JSON.stringify(credsObj));
+      } catch (_) {}
+    }
+
+    let areaManagerCredentials = loadAmCredentials();
+    let lastCloudAmCredsSaveTs = 0;
+
+    async function pushAmCredentialsToCloud(credsObj) {
+      if (!ADMIN_FIREBASE_DB_URL) return false;
+      const nowTs = Date.now();
+      lastCloudAmCredsSaveTs = nowTs;
+      try {
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/area_manager_credentials.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...credsObj,
+            _meta: { updatedAt: nowTs, updatedBy: ADMIN_ID }
+          })
+        });
+        return Boolean(res && res.ok);
+      } catch (err) {
+        console.error("Error saving AM credentials:", err);
+        return false;
+      }
+    }
+
+    async function syncAmCredentialsFromCloud() {
+      if (!ADMIN_FIREBASE_DB_URL) return false;
+      try {
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/area_manager_credentials.json?t=${Date.now()}`);
+        if (!res || !res.ok) return false;
+        const cloudData = await res.json();
+        if (!cloudData || typeof cloudData !== "object") return false;
+        const cloudTs = Number(cloudData._meta?.updatedAt || 0);
+        if (cloudTs < lastCloudAmCredsSaveTs && (Date.now() - lastCloudAmCredsSaveTs) < 5000) return false;
+        areaManagerCredentials = normalizeAmCredentials(cloudData);
+        persistAmCredentialsLocal(areaManagerCredentials);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function normalizeAsstAreaMap(rawObj) {
+      const normalized = {};
+      ASSISTANT_MANAGERS_LIST.forEach(asst => { normalized[asst] = []; });
+      if (rawObj && typeof rawObj === "object") {
+        Object.entries(rawObj).forEach(([asst, list]) => {
+          if (asst === "_meta") return;
+          if (!normalized[asst]) return;
+          if (Array.isArray(list)) {
+            normalized[asst] = list.map(a => String(a || "").trim()).filter(a => AREA_MANAGERS_LIST.includes(a));
+          } else if (list && typeof list === "object") {
+            normalized[asst] = Object.values(list).map(a => String(a || "").trim()).filter(a => AREA_MANAGERS_LIST.includes(a));
+          }
+        });
+      }
+      return normalized;
+    }
+
+    function loadAsstAreaMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ASST_MANAGER_AREAS_KEY) || "{}");
+        return normalizeAsstAreaMap(raw);
+      } catch (_) {
+        return normalizeAsstAreaMap({});
+      }
+    }
+
+    function persistAsstAreaMapLocal(mapObj) {
+      try {
+        localStorage.setItem(ASST_MANAGER_AREAS_KEY, JSON.stringify(mapObj));
+      } catch (_) {}
+    }
+
+    let asstManagerAreasMap = loadAsstAreaMap();
+    let lastCloudAsstSaveTs = 0;
+
+    async function pushAsstAreaMapToCloud(mapObj) {
+      if (!ADMIN_FIREBASE_DB_URL) return false;
+      const nowTs = Date.now();
+      lastCloudAsstSaveTs = nowTs;
+      try {
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/assistant_manager_areas.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...mapObj,
+            _meta: { updatedAt: nowTs, updatedBy: ADMIN_ID }
+          })
+        });
+        return Boolean(res && res.ok);
+      } catch (err) {
+        console.error("Error saving Assistant Manager -> Area Managers:", err);
+        return false;
+      }
+    }
+
+    async function syncAsstAreaMapFromCloud() {
+      if (!ADMIN_FIREBASE_DB_URL) return false;
+      try {
+        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/assistant_manager_areas.json?t=${Date.now()}`);
+        if (!res || !res.ok) return false;
+        const cloudData = await res.json();
+        if (!cloudData || typeof cloudData !== "object") return false;
+        const cloudTs = Number(cloudData._meta?.updatedAt || 0);
+        if (cloudTs < lastCloudAsstSaveTs && (Date.now() - lastCloudAsstSaveTs) < 5000) return false;
+        asstManagerAreasMap = normalizeAsstAreaMap(cloudData);
+        persistAsstAreaMapLocal(asstManagerAreasMap);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function getAllowedAreaManagersForAssistant(asstName) {
+      if (!asstName || asstName === "ALL") return AREA_MANAGERS_LIST.slice();
+      const mapped = asstManagerAreasMap[asstName] || [];
+      return mapped.length ? mapped.slice() : AREA_MANAGERS_LIST.slice();
+    }
+
     let areaManagerClusterMap = loadSavedAreaManagerClusters();
     let lastCloudAmSaveTs = 0;
+    let activeActivityFilter = "ALL";
+    let loggedInRole = "admin"; // "admin" | "area_manager"
+    let loggedInAreaManager = "";
 
     function normalizeAmClusterMap(rawObj) {
       const normalized = {};
@@ -960,7 +1537,7 @@
         ...mapObj,
         _meta: {
           updatedAt: nowTs,
-          updatedBy: ADMIN_ID
+          updatedBy: loggedInRole === "area_manager" ? loggedInAreaManager : ADMIN_ID
         }
       };
       try {
@@ -1004,10 +1581,7 @@
           populateFilterDropdowns();
           const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
           if (areaSel !== "ALL") {
-            selectedClustersMap.admin.clear();
-            getSavedClustersForAreaManager(areaSel).forEach(c => selectedClustersMap.admin.add(c));
-            syncClusterMenuCheckboxes("admin");
-            updateClusterMultiLabel("admin");
+            setAdminClustersFromList(getSavedClustersForAreaManager(areaSel));
           }
           renderSavedClustersStrip();
           updateHierarchyScopeLabel();
@@ -1092,6 +1666,51 @@
       wb: new Set()
     };
 
+    function getMenuIdForOwner(owner) {
+      return owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+    }
+
+    function getLabelIdForOwner(owner) {
+      return owner === "wb" ? "wbClMsLabel" : "adminClMsLabel";
+    }
+
+    function getAllActivityTypesList() {
+      const actTypesSet = new Set(STANDARD_ACTIVITIES);
+      for (let i = 0; i < adminFarmers.length; i++) {
+        const acts = adminFarmers[i].fieldActivities || [];
+        for (let j = 0; j < acts.length; j++) {
+          if (acts[j].activity) actTypesSet.add(String(acts[j].activity).trim());
+        }
+      }
+      return Array.from(actTypesSet).sort((a, b) => a.localeCompare(b));
+    }
+
+    function onInnerActivityFilterChange(val) {
+      activeActivityFilter = val || "ALL";
+      const innerSel = document.getElementById("actHistoryInnerFilter");
+      if (innerSel && innerSel.value !== activeActivityFilter) innerSel.value = activeActivityFilter;
+      renderAdminView();
+    }
+
+    function onHistoryNavDropdownChange(val) {
+      if (!val) return;
+      if (val === "weighbridge_slide") {
+        const dd = document.getElementById("historyNavDropdown");
+        if (dd) dd.value = activeAdminTab;
+        openWeighbridgeSlide();
+        return;
+      }
+      switchAdminTab(val);
+    }
+
+    function setAdminClustersFromList(clusterList) {
+      const cleanList = Array.isArray(clusterList) ? clusterList.filter(Boolean) : [];
+      selectedClustersMap.admin.clear();
+      cleanList.forEach(c => selectedClustersMap.admin.add(c));
+      syncClusterMenuCheckboxes("admin");
+      updateClusterMultiLabel("admin");
+    }
+
     function escapeHtml(val) {
       return String(val ?? "")
         .replace(/&/g, "&amp;")
@@ -1144,7 +1763,20 @@
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     }
 
-    /* Render Saved Clusters Chips under Hierarchy bar so user can pick 1 or more from saved clusters */
+    function onSavedClusterDropdownChange(selectedCl) {
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
+      if (areaSel === "ALL") return;
+      const savedList = getSavedClustersForAreaManager(areaSel);
+      if (!selectedCl || selectedCl === "__ALL__") {
+        setAdminClustersFromList(savedList);
+      } else {
+        setAdminClustersFromList([selectedCl]);
+      }
+      renderSavedClustersStrip();
+      updateHierarchyScopeLabel();
+      renderAdminView();
+    }
+
     function renderSavedClustersStrip() {
       const strip = document.getElementById("savedClustersStrip");
       if (!strip) return;
@@ -1158,34 +1790,39 @@
       const savedList = getSavedClustersForAreaManager(areaSel);
       if (!savedList.length) {
         strip.classList.add("visible");
-        strip.innerHTML = `<span class="sc-strip-title">📌 ${escapeHtml(areaSel)}:</span>
-          <span style="font-size:12px; color:#64748b;">ఇంకా clusters save చేయలేదు. పైన Clusters dropdown లో tick చేసి <strong>Save Area Clusters</strong> నొక్కండి.</span>`;
+        strip.innerHTML = `<div class="sc-left-group">
+          <span class="sc-strip-title">⭐ ${escapeHtml(areaSel)}:</span>
+          <span style="font-size:11.5px; color:#64748b;">Clusters tick చేసి <strong>Save Area Clusters</strong> నొక్కండి.</span>
+        </div>`;
         return;
       }
 
-      const activeSetLower = new Set(getSelectedClustersList("admin").map(x => x.toLowerCase()));
+      const activeList = getSelectedClustersList("admin");
+      const activeSetLower = new Set(activeList.map(x => x.toLowerCase()));
       const isAllSavedActive = savedList.length > 0 &&
         savedList.every(c => activeSetLower.has(c.toLowerCase())) &&
         activeSetLower.size === savedList.length;
 
-      const chipsHtml = savedList.map(cl => {
-        const isSingleOrActive = activeSetLower.has(cl.toLowerCase()) && !isAllSavedActive;
-        const escaped = cl.replace(/'/g, "\\'");
-        return `<button type="button"
-          class="sc-chip ${isSingleOrActive ? "active" : ""}"
-          title="Click: ఈ ఒక్క cluster చూడండి | Shift+Click / Toggle: మరో cluster కలపండి"
-          onclick="pickFromSavedClusterChip('${escaped}', event)">
-          ${escapeHtml(cl)}
-        </button>`;
-      }).join("");
+      const selectedDropdownVal = (!isAllSavedActive && activeList.length === 1)
+        ? (savedList.find(c => c.toLowerCase() === activeList[0].toLowerCase()) || "")
+        : "";
+
+      const optionsHtml = `<option value="">-- Select Cluster (${savedList.length}) --</option>` +
+        savedList.map(cl => `<option value="${escapeHtml(cl)}" ${selectedDropdownVal === cl ? "selected" : ""}>Cluster ${escapeHtml(cl)}</option>`).join("");
 
       strip.classList.add("visible");
       strip.innerHTML = `
-        <span class="sc-strip-title">⭐ ${escapeHtml(areaSel)} Saved Clusters:</span>
-        <button type="button" class="sc-chip sc-chip-all ${isAllSavedActive ? "active" : ""}" onclick="selectAllSavedClustersForCurrentAM()">
-          All Saved (${savedList.length})
-        </button>
-        ${chipsHtml}
+        <div class="sc-left-group">
+          <span class="sc-strip-title">⭐ ${escapeHtml(areaSel)}:</span>
+          <button type="button" class="sc-chip-all ${isAllSavedActive ? "active" : ""}" onclick="selectAllSavedClustersForCurrentAM()">
+            All (${savedList.length})
+          </button>
+        </div>
+        <div class="sc-dropdown-wrap">
+          <select id="amSavedClusterDropdown" class="sc-cluster-select" aria-label="${escapeHtml(areaSel)} Clusters" onchange="onSavedClusterDropdownChange(this.value)">
+            ${optionsHtml}
+          </select>
+        </div>
       `;
     }
 
@@ -1193,53 +1830,95 @@
       const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
       if (areaSel === "ALL") return;
       const savedList = getSavedClustersForAreaManager(areaSel);
-      selectedClustersMap.admin.clear();
-      savedList.forEach(c => selectedClustersMap.admin.add(c));
-      syncClusterMenuCheckboxes("admin");
-      updateClusterMultiLabel("admin");
+      setAdminClustersFromList(savedList);
       renderSavedClustersStrip();
       updateHierarchyScopeLabel();
       renderAdminView();
     }
 
-    function pickFromSavedClusterChip(clName, event) {
-      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
-      const savedList = areaSel !== "ALL" ? getSavedClustersForAreaManager(areaSel) : [];
-      const activeList = getSelectedClustersList("admin");
-      const isAllSavedCurrentlySelected = savedList.length > 1 &&
-        activeList.length === savedList.length &&
-        savedList.every(c => activeList.some(a => a.toLowerCase() === c.toLowerCase()));
+    function renderAsstAreaManagerChecklist() {
+      const box = document.getElementById("asstManagerAreaAssignBox");
+      const grid = document.getElementById("amChecklistGrid");
+      const titleEl = document.getElementById("amAssignTitle");
+      if (!box || !grid) return;
 
-      if (event && (event.shiftKey || event.ctrlKey || event.metaKey)) {
-        // Toggle in multi-selection
-        const existing = Array.from(selectedClustersMap.admin).find(x => x.toLowerCase() === clName.toLowerCase());
-        if (existing) selectedClustersMap.admin.delete(existing);
-        else selectedClustersMap.admin.add(clName);
-      } else {
-        // If user clicks the already-solely-selected cluster, restore all saved clusters
-        if (activeList.length === 1 && activeList[0].toLowerCase() === clName.toLowerCase() && savedList.length > 1) {
-          selectedClustersMap.admin.clear();
-          savedList.forEach(c => selectedClustersMap.admin.add(c));
-        } else {
-          // Pick just this single cluster from the saved list
-          selectedClustersMap.admin.clear();
-          selectedClustersMap.admin.add(clName);
-        }
+      if (loggedInRole === "area_manager") {
+        box.style.display = "none";
+        return;
       }
 
-      syncClusterMenuCheckboxes("admin");
-      updateClusterMultiLabel("admin");
+      const asstSel = document.getElementById("filterAssistantManager")?.value || "ALL";
+      if (asstSel === "ALL") {
+        box.style.display = "none";
+        return;
+      }
+
+      box.style.display = "block";
+      const assignedList = asstManagerAreasMap[asstSel] || [];
+      const assignedSet = new Set(assignedList);
+      if (titleEl) {
+        titleEl.textContent = `👥 ${asstSel} — Area Managers (${assignedList.length} selected)`;
+      }
+
+      grid.innerHTML = AREA_MANAGERS_LIST.map(am => {
+        const checked = assignedSet.has(am) ? "checked" : "";
+        const escaped = am.replace(/"/g, "&quot;");
+        return `<label class="am-check-item">
+          <input type="checkbox" class="am-assign-cb" value="${escaped}" ${checked} onchange="updateAsstAssignCountLabel()" />
+          <span>${escapeHtml(am)}</span>
+        </label>`;
+      }).join("");
+    }
+
+    function updateAsstAssignCountLabel() {
+      const asstSel = document.getElementById("filterAssistantManager")?.value || "ALL";
+      const titleEl = document.getElementById("amAssignTitle");
+      if (!titleEl || asstSel === "ALL") return;
+      const cnt = document.querySelectorAll(".am-assign-cb:checked").length;
+      titleEl.textContent = `👥 ${asstSel} — Area Managers (${cnt} selected)`;
+    }
+
+    async function saveAreaManagersForAssistantManager() {
+      if (loggedInRole === "area_manager") return;
+      const asstSel = document.getElementById("filterAssistantManager")?.value || "ALL";
+      if (asstSel === "ALL") {
+        alert("Mundu Assistant Manager 1 leda Assistant Manager 2 select cheyandi.");
+        return;
+      }
+
+      const checkedAms = Array.from(document.querySelectorAll(".am-assign-cb:checked")).map(cb => cb.value);
+      asstManagerAreasMap[asstSel] = checkedAms;
+      persistAsstAreaMapLocal(asstManagerAreasMap);
+
+      const btn = document.getElementById("btnSaveAsstAreaManagers");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Saving..."; }
+      const cloudOk = await pushAsstAreaMapToCloud(asstManagerAreasMap);
+      if (btn) { btn.disabled = false; btn.textContent = "💾 Save AM Mapping"; }
+
+      const areaSelEl = document.getElementById("filterAreaManager");
+      if (areaSelEl && areaSelEl.value !== "ALL" && !checkedAms.includes(areaSelEl.value)) {
+        areaSelEl.value = "ALL";
+        setAdminClustersFromList([]);
+      }
+
+      populateFilterDropdowns();
       renderSavedClustersStrip();
       updateHierarchyScopeLabel();
       renderAdminView();
+
+      if (cloudOk) {
+        alert(`${asstSel} ki ${checkedAms.length} Area Managers Cloud + Local lo save ayyaru!`);
+      } else {
+        alert(`${asstSel} ki ${checkedAms.length} Area Managers save ayyaru.`);
+      }
     }
 
     function onAssistantManagerChange() {
       const amSel = document.getElementById("filterAreaManager");
-      if (amSel) amSel.value = "ALL";
-      selectedClustersMap.admin.clear();
+      if (amSel && loggedInRole !== "area_manager") amSel.value = "ALL";
+      setAdminClustersFromList([]);
       renderClusterMultiMenu("admin", collectExistingClusters());
-      updateClusterMultiLabel("admin");
+      renderAsstAreaManagerChecklist();
       renderSavedClustersStrip();
       updateHierarchyScopeLabel();
       renderAdminView();
@@ -1250,13 +1929,11 @@
       const allClusters = collectExistingClusters();
       renderClusterMultiMenu("admin", allClusters);
 
-      selectedClustersMap.admin.clear();
       if (areaSel !== "ALL") {
-        const saved = getSavedClustersForAreaManager(areaSel);
-        saved.forEach(c => selectedClustersMap.admin.add(c));
-        syncClusterMenuCheckboxes("admin");
+        setAdminClustersFromList(getSavedClustersForAreaManager(areaSel));
+      } else {
+        setAdminClustersFromList([]);
       }
-      updateClusterMultiLabel("admin");
       renderSavedClustersStrip();
       updateHierarchyScopeLabel();
       renderAdminView();
@@ -1283,224 +1960,90 @@
       renderAdminView();
 
       if (cloudOk) {
-        alert(`${areaSel} కోసం ${chosen.length} clusters Cloud + Local లో save అయ్యాయి! క్రింద కనిపించే Saved Clusters లో నుండి ఏ ఒక్క cluster అయినా లేదా అన్ని clusters అయినా select చేసి report చూడవచ్చు.`);
+        alert(`${areaSel} కోసం ${chosen.length} clusters Cloud + Local లో save అయ్యాయి!`);
       } else {
         alert(`${areaSel} కోసం ${chosen.length} clusters save అయ్యాయి.`);
       }
     }
 
-    function openClusterWiseReportView() {
-      switchAdminTab("cluster_report");
-      document.getElementById("adminTablePanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function buildClusterWiseSummaryRows(chosenClustersLower) {
-      const map = new Map();
-      const hasFilter = Array.isArray(chosenClustersLower) && chosenClustersLower.length > 0;
-
-      const ensureCluster = clName => {
-        const clean = String(clName || "Unassigned").trim() || "Unassigned";
-        const key = clean.toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, {
-            cluster: clean,
-            farmersSet: new Set(),
-            landsCount: 0,
-            acres: 0,
-            harvestCount: 0,
-            tons: 0,
-            activityCount: 0,
-            totalKm: 0
-          });
-        }
-        return map.get(key);
-      };
-
-      for (let i = 0; i < adminFarmers.length; i++) {
-        const f = adminFarmers[i];
-        const fCluster = String(f.cluster || "Unassigned").trim() || "Unassigned";
-        const fKey = `${String(f.owner || "").trim().toLowerCase()}__${String(f.name || "").trim().toLowerCase()}`;
-        const lands = f.lands || [];
-
-        if (!hasFilter || chosenClustersLower.includes(fCluster.toLowerCase())) {
-          ensureCluster(fCluster).farmersSet.add(fKey);
-        }
-
-        for (let j = 0; j < lands.length; j++) {
-          const l = lands[j];
-          const lCluster = String(l.cluster || fCluster).trim() || "Unassigned";
-          if (hasFilter && !chosenClustersLower.includes(lCluster.toLowerCase())) continue;
-
-          const cEntry = ensureCluster(lCluster);
-          cEntry.farmersSet.add(fKey);
-          cEntry.landsCount += 1;
-          cEntry.acres += (parseFloat(l.area) || 0);
-
-          const hist = l.history || [];
-          for (let k = 0; k < hist.length; k++) {
-            cEntry.harvestCount += 1;
-            cEntry.tons += (parseFloat(hist[k].tons) || 0);
-          }
-        }
-
-        const acts = f.fieldActivities || [];
-        if (!hasFilter || chosenClustersLower.includes(fCluster.toLowerCase())) {
-          const cEntry = ensureCluster(fCluster);
-          for (let m = 0; m < acts.length; m++) {
-            cEntry.activityCount += 1;
-            if (hasFaKmsValue(acts[m])) {
-              cEntry.totalKm += parseFaKmsNumber(acts[m]);
-            }
-          }
-        }
-      }
-
-      if (hasFilter) {
-        chosenClustersLower.forEach(clLower => {
-          const matched = Array.from(map.keys()).find(k => k === clLower);
-          if (!matched) ensureCluster(clLower);
-        });
-      }
-
-      return Array.from(map.values()).sort((a, b) => a.cluster.localeCompare(b.cluster, undefined, { numeric: true }));
-    }
-
-    function downloadClusterWiseReportExcel() {
-      if (typeof XLSX === "undefined") {
-        alert("Excel library load avaledu.");
+    function openAmCredentialsSlide() {
+      if (loggedInRole === "area_manager") {
+        alert("Area Manager logins manage chese permission Admin (Nbl) ki matrame undi.");
         return;
       }
-      const chosenClusters = getSelectedClustersList("admin").map(x => x.toLowerCase());
-      const rows = buildClusterWiseSummaryRows(chosenClusters);
-      if (!rows.length) {
-        alert("Report export cheyadaniki cluster data ledu.");
-        return;
-      }
-      const asstSel = document.getElementById("filterAssistantManager")?.value || "All Assistant Managers";
-      const areaSel = document.getElementById("filterAreaManager")?.value || "All Area Managers";
-
-      const sheetData = rows.map(r => ({
-        Assistant_Manager: asstSel,
-        Area_Manager: areaSel,
-        Cluster: r.cluster,
-        Farmers_Count: r.farmersSet.size,
-        Lands_Count: r.landsCount,
-        Total_Acres: Number(r.acres.toFixed(2)),
-        Harvest_Entries: r.harvestCount,
-        Total_Tons: Number(r.tons.toFixed(2)),
-        Activities_Count: r.activityCount,
-        Total_FA_KM: Number(r.totalKm.toFixed(2))
-      }));
-
-      const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.json_to_sheet(sheetData);
-      XLSX.utils.book_append_sheet(wb, ws, "Cluster_Wise_Report");
-      const safeArea = areaSel === "ALL" ? "All_AM" : areaSel.replace(/[^a-zA-Z0-9_-]/g, "_");
-      XLSX.writeFile(wb, `Cluster_Wise_Report_${safeArea}_${getLocalTodayIso()}.xlsx`);
+      renderAmCredentialsTable();
+      document.getElementById("amCredsBackdrop")?.classList.add("open");
+      document.getElementById("amCredsPanel")?.classList.add("open");
     }
 
-    function renderClusterWiseReportTab() {
-      const rawChosen = getSelectedClustersList("admin");
-      const chosenLower = rawChosen.map(x => x.toLowerCase());
-      const rows = buildClusterWiseSummaryRows(chosenLower);
-      const asstSel = document.getElementById("filterAssistantManager")?.value || "All Assistant Managers";
-      const areaSel = document.getElementById("filterAreaManager")?.value || "All Area Managers";
+    function closeAmCredentialsSlide() {
+      document.getElementById("amCredsBackdrop")?.classList.remove("open");
+      document.getElementById("amCredsPanel")?.classList.remove("open");
+    }
 
-      const scopeText = rawChosen.length
-        ? `Selected Clusters (${rawChosen.length}): ${rawChosen.join(", ")}`
-        : `All Clusters (${rows.length})`;
-
-      const headerHtml = `
-        <div class="section-title">
-          <span>📊 Cluster Wise Report — ${escapeHtml(areaSel === "ALL" ? "All Area Managers" : areaSel)}</span>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:12px; color:#4338ca; font-weight:700;">${escapeHtml(scopeText)}</span>
-            <button type="button" class="btn btn-report" style="padding:6px 11px; font-size:12px;" onclick="downloadClusterWiseReportExcel()">📥 Export Cluster Report</button>
-          </div>
-        </div>
-      `;
-
-      if (!rows.length) {
-        return headerHtml + `<div style="text-align:center; color:#64748b; padding:20px;">చూపించడానికి Cluster data లేదు.</div>`;
-      }
-
-      let totFarmers = 0, totLands = 0, totAcres = 0, totHarvest = 0, totTons = 0, totActs = 0, totKm = 0;
-      rows.forEach(r => {
-        totFarmers += r.farmersSet.size;
-        totLands += r.landsCount;
-        totAcres += r.acres;
-        totHarvest += r.harvestCount;
-        totTons += r.tons;
-        totActs += r.activityCount;
-        totKm += r.totalKm;
-      });
-
-      const bodyHtml = rows.map((r, idx) => {
-        const escapedCl = r.cluster.replace(/'/g, "\\'");
+    function renderAmCredentialsTable() {
+      const tbody = document.getElementById("amCredsTbody");
+      if (!tbody) return;
+      tbody.innerHTML = AREA_MANAGERS_LIST.map((am, idx) => {
+        const cred = areaManagerCredentials[am] || { loginId: "", password: "" };
+        const clList = getSavedClustersForAreaManager(am);
         return `<tr>
           <td>${idx + 1}</td>
-          <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
-          <td>${escapeHtml(asstSel === "ALL" ? "-" : asstSel)}</td>
-          <td>${escapeHtml(areaSel === "ALL" ? "-" : areaSel)}</td>
-          <td><strong>${r.farmersSet.size}</strong></td>
-          <td>${r.landsCount}</td>
-          <td>${r.acres.toFixed(2)}</td>
-          <td>${r.harvestCount}</td>
-          <td><strong style="color:#15803d;">${r.tons.toFixed(2)} T</strong></td>
-          <td>${r.activityCount}</td>
-          <td><span class="badge-km">🚴 ${escapeHtml(formatKmNum(r.totalKm))}</span></td>
+          <td><strong>${escapeHtml(am)}</strong></td>
           <td>
-            <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:11.5px;" onclick="focusSingleClusterFromReport('${escapedCl}')">View History</button>
+            <input type="text" class="ctrl-input am-cred-id" data-am="${escapeHtml(am)}" value="${escapeHtml(cred.loginId)}" style="height:32px; font-size:12px;" />
           </td>
+          <td>
+            <input type="text" class="ctrl-input am-cred-pw" data-am="${escapeHtml(am)}" value="${escapeHtml(cred.password)}" style="height:32px; font-size:12px;" />
+          </td>
+          <td><span class="badge-cluster">${clList.length ? escapeHtml(clList.join(", ")) : "No clusters"}</span></td>
         </tr>`;
       }).join("");
-
-      return headerHtml + `<table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Cluster</th>
-            <th>Asst. Manager</th>
-            <th>Area Manager</th>
-            <th>Farmers</th>
-            <th>Lands</th>
-            <th>Acres</th>
-            <th>Harvests</th>
-            <th>Tons</th>
-            <th>Activities</th>
-            <th>FA Kms</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${bodyHtml}
-          <tr style="background:#f8fafc; font-weight:800;">
-            <td colspan="4">TOTAL (${rows.length} Clusters)</td>
-            <td>${totFarmers}</td>
-            <td>${totLands}</td>
-            <td>${totAcres.toFixed(2)}</td>
-            <td>${totHarvest}</td>
-            <td style="color:#15803d;">${totTons.toFixed(2)} T</td>
-            <td>${totActs}</td>
-            <td>${escapeHtml(formatKmNum(totKm))}</td>
-            <td>-</td>
-          </tr>
-        </tbody>
-      </table>`;
     }
 
-    function focusSingleClusterFromReport(clName) {
-      selectedClustersMap.admin.clear();
-      selectedClustersMap.admin.add(clName);
-      syncClusterMenuCheckboxes("admin");
-      updateClusterMultiLabel("admin");
-      renderSavedClustersStrip();
-      updateHierarchyScopeLabel();
-      switchAdminTab("all_farmer");
+    async function saveAllAreaManagerCredentials() {
+      const idInputs = document.querySelectorAll(".am-cred-id");
+      const pwInputs = document.querySelectorAll(".am-cred-pw");
+      const pwByAm = new Map();
+      pwInputs.forEach(inp => {
+        pwByAm.set(inp.getAttribute("data-am"), String(inp.value || "").trim());
+      });
+
+      const nextCreds = normalizeAmCredentials(areaManagerCredentials);
+      idInputs.forEach(inp => {
+        const am = inp.getAttribute("data-am");
+        const lid = String(inp.value || "").trim();
+        const pw = pwByAm.get(am) || "Area@123";
+        if (am && lid) {
+          nextCreds[am] = { loginId: lid, password: pw };
+        }
+      });
+
+      areaManagerCredentials = nextCreds;
+      persistAmCredentialsLocal(areaManagerCredentials);
+
+      const btn = document.getElementById("btnSaveAllAmCreds");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Saving..."; }
+      const cloudOk = await pushAmCredentialsToCloud(areaManagerCredentials);
+      if (btn) { btn.disabled = false; btn.textContent = "💾 Save All AM Logins"; }
+
+      if (cloudOk) {
+        alert("Anni Area Managers Login IDs & Passwords Cloud + Local lo save ayyayi!");
+      } else {
+        alert("Anni Area Managers Login IDs & Passwords save ayyayi.");
+      }
+    }
+
+    async function resetDefaultAmCredentials() {
+      areaManagerCredentials = buildDefaultAmCredentials();
+      persistAmCredentialsLocal(areaManagerCredentials);
+      renderAmCredentialsTable();
+      await pushAmCredentialsToCloud(areaManagerCredentials);
+      alert("Default AM Login IDs & Passwords (Area@123) reset ayyayi.");
     }
 
     function syncClusterMenuCheckboxes(owner) {
-      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menuId = getMenuIdForOwner(owner);
       const menu = document.getElementById(menuId);
       const set = selectedClustersMap[owner];
       if (!menu || !set) return;
@@ -1522,9 +2065,10 @@
       if (asstSel !== "ALL") parts.push(asstSel);
       if (areaSel !== "ALL") {
         const savedCount = (areaManagerClusterMap[areaSel] || []).length;
-        parts.push(`${areaSel} (${savedCount} saved)`);
+        parts.push(`${areaSel} (${savedCount})`);
       } else {
-        parts.push(`${AREA_MANAGERS_LIST.length} Area Managers`);
+        const allowedCount = getAllowedAreaManagersForAssistant(asstSel).length;
+        parts.push(`${allowedCount} AMs`);
       }
       parts.push(`Active: ${chosen.length || "All"}`);
       labelEl.textContent = parts.join(" • ");
@@ -1532,7 +2076,7 @@
 
     function toggleClusterMultiMenu(owner, event) {
       if (event) event.stopPropagation();
-      const targetMenuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const targetMenuId = getMenuIdForOwner(owner);
       const targetMenu = document.getElementById(targetMenuId);
       const willOpen = targetMenu && !targetMenu.classList.contains("open");
       document.querySelectorAll(".cl-ms-menu.open").forEach(m => m.classList.remove("open"));
@@ -1550,7 +2094,7 @@
     }
 
     function updateClusterMultiLabel(owner) {
-      const labelEl = document.getElementById(owner === "wb" ? "wbClMsLabel" : "adminClMsLabel");
+      const labelEl = document.getElementById(getLabelIdForOwner(owner));
       if (!labelEl) return;
       const list = getSelectedClustersList(owner);
       if (!list.length) labelEl.textContent = "All Clusters";
@@ -1574,7 +2118,7 @@
     }
 
     function selectAllClusters(owner) {
-      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menuId = getMenuIdForOwner(owner);
       const menu = document.getElementById(menuId);
       const set = selectedClustersMap[owner];
       if (!menu || !set) return;
@@ -1594,7 +2138,7 @@
     }
 
     function clearSelectedClusters(owner) {
-      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menuId = getMenuIdForOwner(owner);
       const menu = document.getElementById(menuId);
       const set = selectedClustersMap[owner];
       if (!menu || !set) return;
@@ -1611,17 +2155,23 @@
     }
 
     function renderClusterMultiMenu(owner, clusterList) {
-      const menuId = owner === "wb" ? "wbClMsMenu" : "adminClMsMenu";
+      const menuId = getMenuIdForOwner(owner);
       const menu = document.getElementById(menuId);
       if (!menu) return;
 
+      let effectiveClusters = clusterList.slice();
+      if (owner === "admin" && loggedInRole === "area_manager" && loggedInAreaManager) {
+        const amSaved = getSavedClustersForAreaManager(loggedInAreaManager);
+        if (amSaved.length) effectiveClusters = amSaved;
+      }
+
       const set = selectedClustersMap[owner];
-      const validSet = new Set(clusterList.map(x => x.toLowerCase()));
+      const validSet = new Set(effectiveClusters.map(x => x.toLowerCase()));
       Array.from(set).forEach(val => {
         if (!validSet.has(val.toLowerCase())) set.delete(val);
       });
 
-      const areaSel = owner === "admin" ? (document.getElementById("filterAreaManager")?.value || "ALL") : "ALL";
+      const areaSel = document.getElementById("filterAreaManager")?.value || "ALL";
       const savedLowerSet = areaSel !== "ALL"
         ? new Set((areaManagerClusterMap[areaSel] || []).map(c => String(c).trim().toLowerCase()))
         : new Set();
@@ -1636,8 +2186,7 @@
         <button type="button" class="cl-ms-mini-btn" onclick="clearSelectedClusters('${owner}')">Clear</button>
       </div>`;
 
-      // Sort saved clusters to top when an Area Manager is chosen
-      const sortedList = clusterList.slice().sort((a, b) => {
+      const sortedList = effectiveClusters.slice().sort((a, b) => {
         if (savedLowerSet.size > 0) {
           const aSaved = savedLowerSet.has(a.toLowerCase()) ? 0 : 1;
           const bSaved = savedLowerSet.has(b.toLowerCase()) ? 0 : 1;
@@ -1689,6 +2238,13 @@
     }
 
     function openWeighbridgeSlide() {
+      const activeTopClusters = getSelectedClustersList("admin");
+      if (activeTopClusters.length) {
+        selectedClustersMap.wb.clear();
+        activeTopClusters.forEach(c => selectedClustersMap.wb.add(c));
+        syncClusterMenuCheckboxes("wb");
+        updateClusterMultiLabel("wb");
+      }
       document.getElementById("wbSlideBackdrop")?.classList.add("open");
       document.getElementById("wbSlidePanel")?.classList.add("open");
       refreshAdminKataAddon(!wbLoadedOnce);
@@ -1700,7 +2256,10 @@
     }
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeWeighbridgeSlide();
+      if (e.key === "Escape") {
+        closeWeighbridgeSlide();
+        closeAmCredentialsSlide();
+      }
     });
 
     function toArraySafe(val) {
@@ -1763,43 +2322,124 @@
       return owner ? `OWNER:${owner.toLowerCase()}` : `NAME:${name.toLowerCase()}`;
     }
 
-    function doAdminLogin() {
+    function findAreaManagerByLoginId(loginId) {
+      const target = String(loginId || "").trim().toLowerCase();
+      if (!target) return "";
+      for (let i = 0; i < AREA_MANAGERS_LIST.length; i++) {
+        const am = AREA_MANAGERS_LIST[i];
+        const cred = areaManagerCredentials[am];
+        if (cred && String(cred.loginId || "").trim().toLowerCase() === target) {
+          return am;
+        }
+      }
+      return "";
+    }
+
+    async function doAdminLogin() {
       const user = (document.getElementById("adminUserInput").value || "").trim();
       const pass = document.getElementById("adminPassInput").value || "";
-      if (!user || user.toLowerCase() !== ADMIN_ID.toLowerCase()) {
-        alert("తప్పు Admin ID! సరైన Admin ID: Nbl");
+
+      await Promise.all([
+        syncAmCredentialsFromCloud(),
+        syncAsstAreaMapFromCloud(),
+        syncAreaManagerClustersFromCloud()
+      ]);
+
+      if (user.toLowerCase() === ADMIN_ID.toLowerCase()) {
+        if (pass !== ADMIN_PASSCODE) {
+          alert("తప్పు Password! సరైన Password: Admin123");
+          return;
+        }
+        loggedInRole = "admin";
+        loggedInAreaManager = "";
+        isAdminAuthenticated = true;
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+        showAdminApp(ADMIN_ID, "admin", "");
         return;
       }
-      if (pass !== ADMIN_PASSCODE) {
-        alert("తప్పు Password! సరైన Password: Admin123");
+
+      const matchedAm = findAreaManagerByLoginId(user);
+      if (matchedAm) {
+        const expectedPw = String(areaManagerCredentials[matchedAm]?.password || "Area@123");
+        if (pass !== expectedPw) {
+          alert(`${matchedAm} ki tappu Password!`);
+          return;
+        }
+        loggedInRole = "area_manager";
+        loggedInAreaManager = matchedAm;
+        isAdminAuthenticated = true;
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+        showAdminApp(user, "area_manager", matchedAm);
         return;
       }
-      isAdminAuthenticated = true;
-      localStorage.removeItem(ADMIN_SESSION_KEY);
-      showAdminApp(ADMIN_ID);
+
+      alert("Tappu Login ID! Admin (Nbl) leda valid Area Manager Login ID enter cheyandi.");
     }
 
     function doAdminLogout() {
       isAdminAuthenticated = false;
+      loggedInRole = "admin";
+      loggedInAreaManager = "";
       localStorage.removeItem(ADMIN_SESSION_KEY);
       closeWeighbridgeSlide();
+      closeAmCredentialsSlide();
       document.getElementById("adminUserInput").value = "";
       document.getElementById("adminPassInput").value = "";
       document.getElementById("adminAppShell").style.display = "none";
       document.getElementById("adminLoginScreen").style.display = "flex";
     }
 
-    function showAdminApp(user) {
+    function applyRolePermissionsToUi() {
+      const isAm = loggedInRole === "area_manager";
+      const asstSel = document.getElementById("filterAssistantManager");
+      const areaSel = document.getElementById("filterAreaManager");
+      const btnTopAmLogins = document.getElementById("btnTopAmLogins");
+      const asstBox = document.getElementById("asstManagerAreaAssignBox");
+
+      if (btnTopAmLogins) {
+        btnTopAmLogins.style.display = isAm ? "none" : "inline-flex";
+      }
+
+      if (isAm && loggedInAreaManager) {
+        if (asstSel) {
+          asstSel.value = "ALL";
+          asstSel.disabled = true;
+        }
+        if (areaSel) {
+          areaSel.value = loggedInAreaManager;
+          areaSel.disabled = true;
+        }
+        if (asstBox) asstBox.style.display = "none";
+        setAdminClustersFromList(getSavedClustersForAreaManager(loggedInAreaManager));
+      } else {
+        if (asstSel) asstSel.disabled = false;
+        if (areaSel) areaSel.disabled = false;
+        renderAsstAreaManagerChecklist();
+      }
+    }
+
+    function showAdminApp(user, role = "admin", amName = "") {
       rebuildFarmerLookupIndex();
       document.getElementById("adminLoginScreen").style.display = "none";
       document.getElementById("adminAppShell").style.display = "block";
-      document.getElementById("adminSessionInfo").innerText = `Logged in as Admin (${user}) • Fast Cache & Cloud Sync`;
+      document.getElementById("adminSessionInfo").innerText = role === "area_manager"
+        ? `Area Manager: ${amName} (${user}) • Assigned Clusters`
+        : `Admin (${user}) • Fast Cache & Cloud Sync`;
 
       populateFilterDropdowns();
+      applyRolePermissionsToUi();
+      renderSavedClustersStrip();
       renderAdminView();
 
       setTimeout(async () => {
-        await syncAreaManagerClustersFromCloud();
+        await Promise.all([
+          syncAmCredentialsFromCloud(),
+          syncAsstAreaMapFromCloud(),
+          syncAreaManagerClustersFromCloud()
+        ]);
+        populateFilterDropdowns();
+        applyRolePermissionsToUi();
+        renderSavedClustersStrip();
         await autoFetchAllClustersFromCloud(false);
       }, 30);
     }
@@ -2179,7 +2819,11 @@
       if (!ADMIN_FIREBASE_DB_URL || isFetchingCloud) return false;
       isFetchingCloud = true;
       try {
-        await syncAreaManagerClustersFromCloud();
+        await Promise.all([
+          syncAmCredentialsFromCloud(),
+          syncAsstAreaMapFromCloud(),
+          syncAreaManagerClustersFromCloud()
+        ]);
 
         const qParam = `?t=${Date.now()}`;
         const [clustersRes, clusterDataRes] = await Promise.all([
@@ -2226,11 +2870,14 @@
           persistAdminFarmersDebounced();
         }
         populateFilterDropdowns();
+        applyRolePermissionsToUi();
         renderAdminView();
 
         const infoEl = document.getElementById("adminSessionInfo");
         if (infoEl && isAdminAuthenticated) {
-          infoEl.innerText = `Logged in as Admin (${ADMIN_ID}) • Synced: ${new Date().toLocaleTimeString()}`;
+          infoEl.innerText = loggedInRole === "area_manager"
+            ? `Area Manager: ${loggedInAreaManager} • Synced: ${new Date().toLocaleTimeString()}`
+            : `Admin (${ADMIN_ID}) • Synced: ${new Date().toLocaleTimeString()}`;
         }
         if (showToast) alert("అన్ని క్లస్టర్ల డేటా, Area Manager mappings మరియు Lands Firebase నుండి సింక్ అయ్యాయి!");
         return anyChanged;
@@ -2255,6 +2902,12 @@
         areaManagerClusterMap = loadSavedAreaManagerClusters();
         populateFilterDropdowns();
         renderAdminView();
+      } else if (e.key === ASST_MANAGER_AREAS_KEY) {
+        asstManagerAreasMap = loadAsstAreaMap();
+        populateFilterDropdowns();
+        renderAdminView();
+      } else if (e.key === AM_CREDENTIALS_KEY) {
+        areaManagerCredentials = loadAmCredentials();
       } else if (e.key === "nbl_fa_admin_xl_upload_event") {
         autoFetchAllClustersFromCloud(false);
       }
@@ -2264,7 +2917,7 @@
       if (isSyncingNow) return;
       isSyncingNow = true;
       const btn = document.getElementById("btnSyncNow");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ Syncing..."; }
+      if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
 
       try {
         await autoFetchAllClustersFromCloud(false);
@@ -2275,7 +2928,7 @@
         if (showToast) alert("Cluster, Area Managers, Lands & Weighbridge డేటా సింక్ పూర్తయింది!");
       } finally {
         isSyncingNow = false;
-        if (btn) { btn.disabled = false; btn.textContent = "🔄 Sync Now"; }
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Sync"; }
       }
     }
 
@@ -2324,27 +2977,38 @@
       const asstSel = document.getElementById("filterAssistantManager");
       const areaSel = document.getElementById("filterAreaManager");
       const fmSel = document.getElementById("filterFarmer");
-      const actSel = document.getElementById("filterActivityType");
 
       const prevAsst = asstSel ? asstSel.value : "ALL";
       if (asstSel) {
-        asstSel.innerHTML = `<option value="ALL">All Assistant Managers (2)</option>` +
+        asstSel.innerHTML = `<option value="ALL">All Asst. Managers (2)</option>` +
           ASSISTANT_MANAGERS_LIST.map(am => `<option value="${escapeHtml(am)}">${escapeHtml(am)}</option>`).join("");
         if (ASSISTANT_MANAGERS_LIST.includes(prevAsst)) asstSel.value = prevAsst;
       }
 
+      const activeAsst = asstSel ? asstSel.value : "ALL";
+      const allowedAreaManagers = loggedInRole === "area_manager" && loggedInAreaManager
+        ? [loggedInAreaManager]
+        : getAllowedAreaManagersForAssistant(activeAsst);
+
       const prevArea = areaSel ? areaSel.value : "ALL";
       if (areaSel) {
-        areaSel.innerHTML = `<option value="ALL">All Area Managers (${AREA_MANAGERS_LIST.length})</option>` +
-          AREA_MANAGERS_LIST.map(am => `<option value="${escapeHtml(am)}">${escapeHtml(am)}</option>`).join("");
-        if (AREA_MANAGERS_LIST.includes(prevArea)) areaSel.value = prevArea;
+        const allOptionHtml = loggedInRole === "area_manager"
+          ? ""
+          : `<option value="ALL">All Area Managers (${allowedAreaManagers.length})</option>`;
+        areaSel.innerHTML = allOptionHtml +
+          allowedAreaManagers.map(am => `<option value="${escapeHtml(am)}">${escapeHtml(am)}</option>`).join("");
+        if (loggedInRole === "area_manager" && loggedInAreaManager) {
+          areaSel.value = loggedInAreaManager;
+        } else if (allowedAreaManagers.includes(prevArea)) {
+          areaSel.value = prevArea;
+        } else {
+          areaSel.value = "ALL";
+        }
       }
 
       const curFarmer = fmSel.value;
-      const curAct = actSel.value;
 
       const farmerOptionsMap = new Map();
-      const actTypesSet = new Set(STANDARD_ACTIVITIES);
       const allClusters = collectExistingClusters();
 
       for (let i = 0; i < adminFarmers.length; i++) {
@@ -2358,11 +3022,6 @@
           const label = ownerId ? `${ownerId} — ${fName} (${fCluster})` : `${fName} (${fCluster})`;
           farmerOptionsMap.set(key, { key, label, sortText: `${ownerId} ${fName}`.toLowerCase() });
         }
-
-        const acts = f.fieldActivities || [];
-        for (let j = 0; j < acts.length; j++) {
-          if (acts[j].activity) actTypesSet.add(String(acts[j].activity).trim());
-        }
       }
 
       const sortedFarmers = Array.from(farmerOptionsMap.values()).sort((a, b) => a.sortText.localeCompare(b.sortText));
@@ -2370,32 +3029,36 @@
         sortedFarmers.map(item => `<option value="${escapeHtml(item.key)}">${escapeHtml(item.label)}</option>`).join("");
       if (Array.from(fmSel.options).some(o => o.value === curFarmer)) fmSel.value = curFarmer;
 
-      const sortedActs = Array.from(actTypesSet).sort((a, b) => a.localeCompare(b));
-      actSel.innerHTML = `<option value="ALL">All Activities (${sortedActs.length})</option>` +
-        sortedActs.map(act => `<option value="${escapeHtml(act)}">${escapeHtml(act)}</option>`).join("");
-      if (Array.from(actSel.options).some(o => o.value === curAct)) actSel.value = curAct;
-
       renderClusterMultiMenu("admin", allClusters);
+      renderAsstAreaManagerChecklist();
       renderSavedClustersStrip();
       updateHierarchyScopeLabel();
     }
 
     function resetAdminFilters() {
       const asstSel = document.getElementById("filterAssistantManager");
-      if (asstSel) asstSel.value = "ALL";
+      if (asstSel && loggedInRole !== "area_manager") asstSel.value = "ALL";
 
       const areaSel = document.getElementById("filterAreaManager");
-      if (areaSel) areaSel.value = "ALL";
+      if (areaSel && loggedInRole !== "area_manager") areaSel.value = "ALL";
 
+      activeActivityFilter = "ALL";
       document.getElementById("filterFarmer").value = "ALL";
-      document.getElementById("filterActivityType").value = "ALL";
-      clearSelectedClusters("admin");
+
+      if (loggedInRole === "area_manager" && loggedInAreaManager) {
+        setAdminClustersFromList(getSavedClustersForAreaManager(loggedInAreaManager));
+      } else {
+        setAdminClustersFromList([]);
+      }
+
       document.getElementById("filterFromDate").value = "";
       document.getElementById("filterToDate").value = "";
       document.getElementById("filterSearch").value = "";
       faKmSubState = { cluster: "ALL", month: "", day: "" };
 
-      renderClusterMultiMenu("admin", collectExistingClusters());
+      const allClusters = collectExistingClusters();
+      renderClusterMultiMenu("admin", allClusters);
+      renderAsstAreaManagerChecklist();
       renderSavedClustersStrip();
       updateHierarchyScopeLabel();
       renderAdminView();
@@ -2430,6 +3093,13 @@
       }
     }
 
+    function syncHistoryNavDropdown(tab) {
+      const dd = document.getElementById("historyNavDropdown");
+      if (dd && dd.value !== tab && tab !== "weighbridge_slide") {
+        dd.value = tab;
+      }
+    }
+
     function switchAdminTab(tab) {
       if (activeAdminTab === "fa_kms") {
         const clEl = document.getElementById("faKmFilterCluster");
@@ -2442,12 +3112,7 @@
         };
       }
       activeAdminTab = tab;
-      document.getElementById("tabBtnAllFarmer").classList.toggle("active", tab === "all_farmer");
-      document.getElementById("tabBtnClusterReport").classList.toggle("active", tab === "cluster_report");
-      document.getElementById("tabBtnActivities").classList.toggle("active", tab === "activities");
-      document.getElementById("tabBtnHarvests").classList.toggle("active", tab === "harvests");
-      document.getElementById("tabBtnFaKms").classList.toggle("active", tab === "fa_kms");
-      document.getElementById("tabBtnFarmers").classList.toggle("active", tab === "farmers");
+      syncHistoryNavDropdown(tab);
       renderAdminView();
     }
 
@@ -2463,7 +3128,7 @@
 
     function getFilteredRecords() {
       const selFarmerKey = document.getElementById("filterFarmer").value;
-      const selActType = document.getElementById("filterActivityType").value;
+      const selActType = activeActivityFilter || "ALL";
       const chosenClusters = getSelectedClustersList("admin").map(x => x.toLowerCase());
       const fromD = document.getElementById("filterFromDate").value;
       const toD = document.getElementById("filterToDate").value;
@@ -2734,8 +3399,8 @@
 
       const filterBarHtml = `
         <div class="section-title">
-          <span>🚴 FA Running Kms — Cluster Wise (Day Total & Month Total)</span>
-          <span style="font-size:12px; color:#1d4ed8;">${entries.length} entries • Total: ${escapeHtml(formatKmNum(totalFilteredKm))}</span>
+          <span>🚴 FA Running Kms — Cluster Wise</span>
+          <span style="font-size:11.5px; color:#2563eb;">${entries.length} entries • Total: ${escapeHtml(formatKmNum(totalFilteredKm))}</span>
         </div>
         <div class="fa-km-filter-row">
           <label>
@@ -2749,11 +3414,11 @@
             <input type="month" id="faKmFilterMonth" value="${escapeHtml(faKmSubState.month)}" onchange="updateFaKmSubState('month', this.value)" />
           </label>
           <label>
-            📆 Specific Day:
+            📆 Day:
             <input type="date" id="faKmFilterDay" value="${escapeHtml(faKmSubState.day)}" onchange="updateFaKmSubState('day', this.value)" />
           </label>
-          <button type="button" class="btn btn-km" style="padding:5px 10px; font-size:11.5px;" onclick="downloadSeparateClusterKmExcel()">📥 Download KM</button>
-          <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="resetFaKmSubFilters()">Clear Cluster/Month/Day</button>
+          <button type="button" class="btn btn-km" style="padding:5px 10px; font-size:11px;" onclick="downloadSeparateClusterKmExcel()">📥 Download KM</button>
+          <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="resetFaKmSubFilters()">Clear</button>
         </div>
       `;
 
@@ -2763,7 +3428,7 @@
 
       const sliceRows = entries.slice(0, MAX_DISPLAY_ROWS);
       const noteHtml = entries.length > MAX_DISPLAY_ROWS
-        ? `<div style="margin-bottom:8px; font-size:12px; color:#1d4ed8; font-weight:700;">మొత్తం ${entries.length} FA Kms రికార్డులలో మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము.</div>`
+        ? `<div style="margin-bottom:8px; font-size:11.5px; color:#2563eb; font-weight:700;">మొత్తం ${entries.length} FA Kms రికార్డులలో మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము.</div>`
         : "";
 
       return filterBarHtml + noteHtml + `<table>
@@ -2774,8 +3439,8 @@
             <th>Cluster</th>
             <th>Activity</th>
             <th>Activity Kms</th>
-            <th>Cluster Day Total</th>
-            <th>Cluster Month Total (${escapeHtml(faKmSubState.month || "Month")})</th>
+            <th>Day Total</th>
+            <th>Month Total (${escapeHtml(faKmSubState.month || "Month")})</th>
           </tr>
         </thead>
         <tbody>
@@ -2785,8 +3450,62 @@
             <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
             <td><span class="badge-act">${escapeHtml(r.activity)}</span></td>
             <td><span class="badge-km">🚴 ${escapeHtml(r.kmsDisplay)}</span></td>
-            <td><span class="badge-km">📅 Day: ${escapeHtml(r.dayTotalDisplay)}</span></td>
-            <td><span class="badge-month-km">🗓️ Month (${escapeHtml(r.month)}): ${escapeHtml(r.monthTotalDisplay)}</span></td>
+            <td><span class="badge-km">📅 ${escapeHtml(r.dayTotalDisplay)}</span></td>
+            <td><span class="badge-month-km">🗓️ ${escapeHtml(r.month)}: ${escapeHtml(r.monthTotalDisplay)}</span></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    function renderActivitiesHistoryTabContent(activityRows) {
+      const curAct = activeActivityFilter || "ALL";
+      const allActs = getAllActivityTypesList();
+      const actOptionsHtml = `<option value="ALL">All Activities (${allActs.length})</option>` +
+        allActs.map(act => `<option value="${escapeHtml(act)}" ${curAct === act ? "selected" : ""}>${escapeHtml(act)}</option>`).join("");
+
+      const filterBarHtml = `
+        <div class="section-title">
+          <span>📋 Activity History</span>
+          <span style="font-size:11.5px; color:#0f766e;">${activityRows.length} activities found</span>
+        </div>
+        <div class="act-history-filter-row">
+          <label>
+            📌 Activity Filter:
+            <select id="actHistoryInnerFilter" onchange="onInnerActivityFilterChange(this.value)" style="min-width:205px; font-weight:700;">
+              ${actOptionsHtml}
+            </select>
+          </label>
+          ${curAct !== "ALL" ? `<button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="onInnerActivityFilterChange('ALL')">Show All</button>` : ""}
+        </div>
+      `;
+
+      if (!activityRows.length) {
+        return filterBarHtml + `<div style="text-align:center; color:#64748b; padding:24px;">ఎంచుకున్న ఫిల్టర్‌లో యాక్టివిటీలు లేవు.</div>`;
+      }
+
+      const sliceRows = activityRows.slice(0, MAX_DISPLAY_ROWS);
+      const noteHtml = activityRows.length > MAX_DISPLAY_ROWS
+        ? `<div style="margin-bottom:8px; font-size:11.5px; color:#0f766e; font-weight:700;">మొత్తం ${activityRows.length} యాక్టివిటీలలో మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము (మొత్తం డేటా కోసం Excel నొక్కండి).</div>`
+        : "";
+
+      return filterBarHtml + noteHtml + `<table>
+        <thead>
+          <tr>
+            <th>#</th><th>Date</th><th>Cluster</th><th>FA Name</th><th>Farmer</th>
+            <th>Land ID / Old ID</th><th>Activity</th><th>Remarks</th><th>Time / Kms</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sliceRows.map((r, i) => `<tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(r.date)}</td>
+            <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
+            <td><strong>${escapeHtml(r.faName)}</strong></td>
+            <td><strong>${escapeHtml(r.farmerName)}</strong><br><span style="color:#64748b;">ID: ${escapeHtml(r.ownerId)}</span></td>
+            <td>${escapeHtml(r.landId)}<br><span class="badge-old">Old: ${escapeHtml(r.oldLandId)}</span></td>
+            <td><span class="badge-act">${escapeHtml(r.activity)}</span><br><span style="color:#475569; font-size:11px; margin-top:3px; display:inline-block;">${escapeHtml(r.details)}</span></td>
+            <td>${escapeHtml(r.remarks)}</td>
+            <td>In: ${escapeHtml(r.timeIn)}<br>Out: ${escapeHtml(r.timeOut)}<br><span class="badge-km">🚴 ${escapeHtml(r.kmsDisplay)}</span></td>
           </tr>`).join("")}
         </tbody>
       </table>`;
@@ -2811,20 +3530,20 @@
       const totalKm = separateFaKmEntries.reduce((sum, x) => sum + (Number(x.kmNum) || 0), 0);
 
       banner.style.display = "block";
-      banner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      banner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div>
-          <div style="font-size:15px; font-weight:800; color:#065f46;">
+          <div style="font-size:14px; font-weight:800; color:#065f46;">
             👨‍🌾 ${escapeHtml(fObj ? fObj.name : "Farmer")}
-            <span style="font-size:12px; font-weight:700; color:#047857;">(Owner ID: ${escapeHtml(fObj && fObj.owner ? fObj.owner : "-")} • Cluster: ${escapeHtml(fObj && fObj.cluster ? fObj.cluster : "-")})</span>
+            <span style="font-size:11.5px; font-weight:700; color:#059669;">(ID: ${escapeHtml(fObj && fObj.owner ? fObj.owner : "-")} • Cluster: ${escapeHtml(fObj && fObj.cluster ? fObj.cluster : "-")})</span>
           </div>
-          <div style="font-size:12.5px; color:#1f2937; margin-top:4px;">
+          <div style="font-size:12px; color:#1f2937; margin-top:3px;">
             Lands: <strong>${farmerRows.length}</strong> (${totalAcres.toFixed(2)} Ac) •
-            Harvesting Entries: <strong>${harvestRows.length}</strong> (<strong>${totalHarvestTons.toFixed(2)} T</strong>) •
-            Field Activities: <strong>${activityRows.length}</strong> •
-            FA Kms: <strong>${escapeHtml(formatKmNum(totalKm))}</strong>
+            Harvest: <strong>${harvestRows.length}</strong> (<strong>${totalHarvestTons.toFixed(2)} T</strong>) •
+            Activities: <strong>${activityRows.length}</strong> •
+            Kms: <strong>${escapeHtml(formatKmNum(totalKm))}</strong>
           </div>
         </div>
-        <button class="btn btn-outline" onclick="document.getElementById('filterFarmer').value='ALL'; renderAdminView();">Show All Farmers</button>
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="document.getElementById('filterFarmer').value='ALL'; renderAdminView();">All Farmers</button>
       </div>`;
     }
 
@@ -2832,6 +3551,7 @@
       const { activityRows, harvestRows, farmerRows, combinedRows, separateFaKmEntries, allKmClusters } = getFilteredRecords();
       renderFarmerFocusBanner(activityRows, harvestRows, farmerRows, separateFaKmEntries);
       updateHierarchyScopeLabel();
+      syncHistoryNavDropdown(activeAdminTab);
 
       const uniqueClusters = new Set();
       const uniqueFarmers = new Set();
@@ -2851,13 +3571,13 @@
 
       const panel = document.getElementById("adminTablePanel");
 
-      if (activeAdminTab === "cluster_report") {
-        panel.innerHTML = renderClusterWiseReportTab();
+      if (activeAdminTab === "fa_kms") {
+        panel.innerHTML = renderFaKmsTabContent(separateFaKmEntries, allKmClusters);
         return;
       }
 
-      if (activeAdminTab === "fa_kms") {
-        panel.innerHTML = renderFaKmsTabContent(separateFaKmEntries, allKmClusters);
+      if (activeAdminTab === "activities") {
+        panel.innerHTML = renderActivitiesHistoryTabContent(activityRows);
         return;
       }
 
@@ -2868,7 +3588,7 @@
         }
         const sliceRows = combinedRows.slice(0, MAX_DISPLAY_ROWS);
         const noteHtml = combinedRows.length > MAX_DISPLAY_ROWS
-          ? `<div style="margin-bottom:8px; font-size:12px; color:#0f766e; font-weight:700;">మొత్తం ${combinedRows.length} రికార్డులలో వేగంగా లోడ్ అవ్వడానికి మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము (మొత్తం డేటా కోసం Export Excel నొక్కండి).</div>`
+          ? `<div style="margin-bottom:8px; font-size:11.5px; color:#0f766e; font-weight:700;">మొత్తం ${combinedRows.length} రికార్డులలో మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము (మొత్తం డేటా కోసం Excel నొక్కండి).</div>`
           : "";
         panel.innerHTML = noteHtml + `<table>
           <thead>
@@ -2882,7 +3602,7 @@
               const isHarvest = r.recordType === "Harvesting";
               const kmBadge = r.kmsDisplay && r.kmsDisplay !== "-"
                 ? `<span class="badge-km">🚴 ${escapeHtml(r.kmsDisplay)}</span>`
-                : `<span style="color:#94a3b8; font-size:11px;">Kms: -</span>`;
+                : `<span style="color:#94a3b8; font-size:10.5px;">Kms: -</span>`;
               return `<tr>
                 <td>${i + 1}</td>
                 <td><strong>${escapeHtml(r.date || "-")}</strong></td>
@@ -2890,38 +3610,11 @@
                 <td><strong>${escapeHtml(r.farmerName)}</strong><br><span style="color:#64748b;">ID: ${escapeHtml(r.ownerId)}</span></td>
                 <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
                 <td>${escapeHtml(r.landId)}<br><span class="badge-old">Old: ${escapeHtml(r.oldLandId)}</span></td>
-                <td><strong>${escapeHtml(r.activity)}</strong><br><span style="color:#334155; font-size:11.5px;">${escapeHtml(r.details)}</span></td>
+                <td><strong>${escapeHtml(r.activity)}</strong><br><span style="color:#334155; font-size:11px;">${escapeHtml(r.details)}</span></td>
                 <td>${escapeHtml(r.remarks)}</td>
-                <td>FA: <strong>${escapeHtml(r.faName)}</strong><br><span style="color:#64748b; font-size:11px;">In: ${escapeHtml(r.timeIn)} • Out: ${escapeHtml(r.timeOut)}</span><br>${kmBadge}</td>
+                <td>FA: <strong>${escapeHtml(r.faName)}</strong><br><span style="color:#64748b; font-size:10.5px;">In: ${escapeHtml(r.timeIn)} • Out: ${escapeHtml(r.timeOut)}</span><br>${kmBadge}</td>
               </tr>`;
             }).join("")}
-          </tbody>
-        </table>`;
-      } else if (activeAdminTab === "activities") {
-        if (!activityRows.length) {
-          panel.innerHTML = `<div style="text-align:center; color:#64748b; padding:24px;">ఎంచుకున్న ఫిల్టర్‌లో యాక్టివిటీలు లేవు.</div>`;
-          return;
-        }
-        const sliceRows = activityRows.slice(0, MAX_DISPLAY_ROWS);
-        panel.innerHTML = `<table>
-          <thead>
-            <tr>
-              <th>#</th><th>Date</th><th>Cluster</th><th>FA Name</th><th>Farmer</th>
-              <th>Land ID / Old ID</th><th>Activity</th><th>Remarks</th><th>Time / Kms</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${sliceRows.map((r, i) => `<tr>
-              <td>${i + 1}</td>
-              <td>${escapeHtml(r.date)}</td>
-              <td><span class="badge-cluster">${escapeHtml(r.cluster)}</span></td>
-              <td><strong>${escapeHtml(r.faName)}</strong></td>
-              <td><strong>${escapeHtml(r.farmerName)}</strong><br><span style="color:#64748b;">ID: ${escapeHtml(r.ownerId)}</span></td>
-              <td>${escapeHtml(r.landId)}<br><span class="badge-old">Old: ${escapeHtml(r.oldLandId)}</span></td>
-              <td><span class="badge-act">${escapeHtml(r.activity)}</span><br><span style="color:#475569; font-size:11.5px; margin-top:3px; display:inline-block;">${escapeHtml(r.details)}</span></td>
-              <td>${escapeHtml(r.remarks)}</td>
-              <td>In: ${escapeHtml(r.timeIn)}<br>Out: ${escapeHtml(r.timeOut)}<br><span class="badge-km">🚴 ${escapeHtml(r.kmsDisplay)}</span></td>
-            </tr>`).join("")}
           </tbody>
         </table>`;
       } else if (activeAdminTab === "harvests") {
@@ -2957,7 +3650,7 @@
         }
         const sliceRows = farmerRows.slice(0, MAX_DISPLAY_ROWS);
         const noteHtml = farmerRows.length > MAX_DISPLAY_ROWS
-          ? `<div style="margin-bottom:8px; font-size:12px; color:#0f766e; font-weight:700;">మొత్తం ${farmerRows.length} ప్లాట్లలో వేగంగా లోడ్ అవ్వడానికి మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము (మొత్తం డేటా కోసం Export Excel నొక్కండి).</div>`
+          ? `<div style="margin-bottom:8px; font-size:11.5px; color:#0f766e; font-weight:700;">మొత్తం ${farmerRows.length} ప్లాట్లలో మొదటి ${MAX_DISPLAY_ROWS} చూపిస్తున్నాము (మొత్తం డేటా కోసం Excel నొక్కండి).</div>`
           : "";
         panel.innerHTML = noteHtml + `<table>
           <thead>
@@ -3289,6 +3982,8 @@
     window.addEventListener("load", function() {
       localStorage.removeItem(ADMIN_SESSION_KEY);
       isAdminAuthenticated = false;
+      loggedInRole = "admin";
+      loggedInAreaManager = "";
       document.getElementById("adminUserInput").value = ADMIN_ID;
       document.getElementById("adminPassInput").value = "";
       document.getElementById("adminAppShell").style.display = "none";
