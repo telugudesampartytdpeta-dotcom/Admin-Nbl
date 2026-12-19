@@ -965,13 +965,10 @@
       <h2>Portal Login</h2>
       <p>Admin (<strong>Nbl</strong>) లేదా <strong>Area Manager</strong> Login ID & Password తో Login చేయండి.</p>
       <label for="adminUserInput">Login ID</label>
-      <input type="text" id="adminUserInput" value="Nbl" placeholder="Enter Admin ID or Area Manager ID" autocomplete="username" />
+      <input type="text" id="adminUserInput" placeholder="Enter Admin ID or Area Manager ID" autocomplete="username" />
       <label for="adminPassInput">Password</label>
-      <input type="password" id="adminPassInput" value="Admin123" placeholder="Enter Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doAdminLogin()" />
+      <input type="password" id="adminPassInput" placeholder="Enter Password" autocomplete="current-password" onkeydown="if(event.key==='Enter') doAdminLogin()" />
       <button class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;" onclick="doAdminLogin()">🔐 Login</button>
-      <div class="am-demo-hint">
-        <strong>Area Manager Login Format:</strong> ID = <code>am_govind</code>, <code>am_jagadeesh</code>, <code>am_gogireddy</code> ... • Default Password = <code>Area@123</code> (Admin login lo <strong>AM Logins</strong> button dwara marachukovachu).
-      </div>
     </div>
   </div>
 
@@ -1078,6 +1075,10 @@
             </button>
           </div>
           <div id="amChecklistGrid" class="am-checklist-grid"></div>
+        </div>
+
+        <div class="btn-row-2" style="margin-top:10px;">
+          <button type="button" class="btn btn-indigo" onclick="manageManagerNames()">✏️ Manage Assistant / Area Manager Names</button>
         </div>
 
         <div class="btn-row-2" id="adminActionButtonsRow">
@@ -1304,12 +1305,12 @@
     const WB_CREDS_KEY = "nbl_20_weighbridge_creds_v1";
     const MAX_DISPLAY_ROWS = 50;
 
-    const ASSISTANT_MANAGERS_LIST = [
+    let ASSISTANT_MANAGERS_LIST = [
       "Assistant Manager 1",
       "Assistant Manager 2"
     ];
 
-    const AREA_MANAGERS_LIST = [
+    let AREA_MANAGERS_LIST = [
       "Ch Govind",
       "K Jagadeesh",
       "S K M Azad",
@@ -1325,6 +1326,85 @@
       "Srikanth",
       "V Bhanu Chandra"
     ];
+
+    const MANAGER_NAMES_KEY = "nbl_manager_names_v1";
+
+    function loadManagerNamesLocal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(MANAGER_NAMES_KEY) || "null");
+        if (saved && Array.isArray(saved.assistantManagers) && Array.isArray(saved.areaManagers)) {
+          ASSISTANT_MANAGERS_LIST = saved.assistantManagers.map(x => String(x || "").trim()).filter(Boolean);
+          AREA_MANAGERS_LIST = saved.areaManagers.map(x => String(x || "").trim()).filter(Boolean);
+        }
+      } catch (_) {}
+    }
+    loadManagerNamesLocal();
+
+    async function saveManagerNamesCloud() {
+      const payload = { assistantManagers: ASSISTANT_MANAGERS_LIST, areaManagers: AREA_MANAGERS_LIST,
+        _meta: { updatedAt: Date.now(), updatedBy: ADMIN_ID } };
+      try {
+        const r = await fetch(`${ADMIN_FIREBASE_DB_URL}/manager_names.json`, { method:"PUT", cache:"no-store",
+          headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const check = await fetch(`${ADMIN_FIREBASE_DB_URL}/manager_names.json?t=${Date.now()}`, {cache:"no-store"});
+        const saved = await check.json();
+        if (!check.ok || JSON.stringify(saved.assistantManagers) !== JSON.stringify(ASSISTANT_MANAGERS_LIST) ||
+            JSON.stringify(saved.areaManagers) !== JSON.stringify(AREA_MANAGERS_LIST)) throw new Error("Verify failed");
+        return true;
+      } catch (e) { console.error("Manager names cloud save failed", e); return false; }
+    }
+
+    function renameManagerReferences(oldName, newName, type) {
+      if (oldName === newName) return;
+      if (type === "assistant") {
+        if (Object.prototype.hasOwnProperty.call(asstManagerAreasMap || {}, oldName)) {
+          asstManagerAreasMap[newName] = asstManagerAreasMap[oldName]; delete asstManagerAreasMap[oldName];
+          persistAsstAreaMapLocal(asstManagerAreasMap);
+        }
+      } else {
+        if (areaManagerClusterMap && Object.prototype.hasOwnProperty.call(areaManagerClusterMap, oldName)) {
+          areaManagerClusterMap[newName] = areaManagerClusterMap[oldName]; delete areaManagerClusterMap[oldName];
+          try { localStorage.setItem(AREA_MANAGERS_CLUSTERS_KEY, JSON.stringify(areaManagerClusterMap)); } catch (_) {}
+        }
+        if (areaManagerCredentials && areaManagerCredentials[oldName]) {
+          areaManagerCredentials[newName] = areaManagerCredentials[oldName]; delete areaManagerCredentials[oldName];
+          persistAmCredentialsLocal(areaManagerCredentials);
+        }
+        Object.keys(asstManagerAreasMap || {}).forEach(k => {
+          asstManagerAreasMap[k] = (asstManagerAreasMap[k] || []).map(x => x === oldName ? newName : x);
+        });
+        persistAsstAreaMapLocal(asstManagerAreasMap);
+        if (loggedInAreaManager === oldName) loggedInAreaManager = newName;
+      }
+    }
+
+    async function manageManagerNames() {
+      if (loggedInRole === "area_manager") return alert("Names మార్చే permission Admin కి మాత్రమే ఉంది.");
+      const type = (prompt("ఏ పేర్లు మార్చాలి? 1 = Assistant Managers, 2 = Area Managers", "2") || "").trim();
+      if (type !== "1" && type !== "2") return;
+      const list = type === "1" ? ASSISTANT_MANAGERS_LIST : AREA_MANAGERS_LIST;
+      const label = type === "1" ? "Assistant Manager" : "Area Manager";
+      const current = list.map((n,i) => `${i+1}. ${n}`).join("\n");
+      const pick = Number(prompt(`${label} నంబర్ ఎంచుకోండి:\n${current}`, "1"));
+      if (!Number.isInteger(pick) || pick < 1 || pick > list.length) return;
+      const oldName = list[pick-1];
+      const newName = (prompt(`కొత్త ${label} పేరు నమోదు చేయండి:`, oldName) || "").trim();
+      if (!newName || newName === oldName) return;
+      if (list.some((n,i) => i !== pick-1 && n.toLowerCase() === newName.toLowerCase())) return alert("ఈ పేరు ఇప్పటికే ఉంది.");
+      renameManagerReferences(oldName, newName, type === "1" ? "assistant" : "area");
+      list[pick-1] = newName;
+      try { localStorage.setItem(MANAGER_NAMES_KEY, JSON.stringify({assistantManagers:ASSISTANT_MANAGERS_LIST, areaManagers:AREA_MANAGERS_LIST})); } catch (_) {}
+      populateFilterDropdowns();
+      renderAsstAreaManagerChecklist();
+      renderSavedClustersStrip();
+      if (document.getElementById("amCredsPanel")?.classList.contains("open")) renderAmCredentialsTable();
+      const ok = await saveManagerNamesCloud();
+      await pushAsstAreaMapToCloud(asstManagerAreasMap);
+      await pushAreaManagerClustersToCloud?.(areaManagerClusterMap);
+      await pushAmCredentialsToCloud(areaManagerCredentials);
+      alert(ok ? `${oldName} పేరు ${newName} గా మార్చి Cloud లో Save చేశాను.` : `పేరు ఈ ఫోన్‌లో Save అయింది. Cloud Save కాలేదు; Internet/Firebase Rules చెక్ చేసి మళ్లీ ప్రయత్నించండి.`);
+    }
 
     function buildDefaultAmCredentials() {
       const creds = {};
@@ -1453,18 +1533,35 @@
       if (!ADMIN_FIREBASE_DB_URL) return false;
       const nowTs = Date.now();
       lastCloudAsstSaveTs = nowTs;
+      const url = `${ADMIN_FIREBASE_DB_URL}/assistant_manager_areas.json`;
+      const payload = {
+        ...mapObj,
+        _meta: { updatedAt: nowTs, updatedBy: ADMIN_ID }
+      };
       try {
-        const res = await fetch(`${ADMIN_FIREBASE_DB_URL}/assistant_manager_areas.json`, {
+        const res = await fetch(url, {
           method: "PUT",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...mapObj,
-            _meta: { updatedAt: nowTs, updatedBy: ADMIN_ID }
-          })
+          body: JSON.stringify(payload)
         });
-        return Boolean(res && res.ok);
+        if (!res || !res.ok) throw new Error(`Firebase save failed (HTTP ${res ? res.status : "no response"})`);
+
+        // Read back the saved mapping so a successful HTTP response alone is not treated as proof.
+        const verifyRes = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+        if (!verifyRes || !verifyRes.ok) throw new Error("Firebase verification read failed");
+        const saved = await verifyRes.json();
+        const expected = normalizeAsstAreaMap(mapObj);
+        const actual = normalizeAsstAreaMap(saved);
+        const matches = ASSISTANT_MANAGERS_LIST.every(asst =>
+          JSON.stringify(expected[asst] || []) === JSON.stringify(actual[asst] || [])
+        );
+        if (!matches) throw new Error("Firebase saved mapping does not match selected mapping");
+        asstManagerAreasMap = actual;
+        persistAsstAreaMapLocal(actual);
+        return true;
       } catch (err) {
-        console.error("Error saving Assistant Manager -> Area Managers:", err);
+        console.error("Error saving/verifying Assistant Manager -> Area Managers:", err);
         return false;
       }
     }
@@ -1652,6 +1749,7 @@
     let isSyncingNow = false;
     let isFetchingCloud = false;
     let wbLoadedOnce = false;
+    let lastCloudSyncError = "";
 
     let cachedSlips = [];
     let cachedLinked = [];
@@ -1907,9 +2005,9 @@
       renderAdminView();
 
       if (cloudOk) {
-        alert(`${asstSel} ki ${checkedAms.length} Area Managers Cloud + Local lo save ayyaru!`);
+        alert(`${asstSel}: ${checkedAms.length} Area Managers Firebase + Local lo save ayyi verify ayyayi.`);
       } else {
-        alert(`${asstSel} ki ${checkedAms.length} Area Managers save ayyaru.`);
+        alert(`${asstSel}: Local lo save ayyayi, kani Firebase save/verification fail ayyindi. Internet/Firebase rules check chesi malli Save cheyandi.`);
       }
     }
 
@@ -2347,7 +2445,7 @@
 
       if (user.toLowerCase() === ADMIN_ID.toLowerCase()) {
         if (pass !== ADMIN_PASSCODE) {
-          alert("తప్పు Password! సరైన Password: Admin123");
+          alert("తప్పు Password! మళ్లీ ప్రయత్నించండి.");
           return;
         }
         loggedInRole = "admin";
@@ -2827,12 +2925,16 @@
 
         const qParam = `?t=${Date.now()}`;
         const [clustersRes, clusterDataRes] = await Promise.all([
-          fetch(`${ADMIN_FIREBASE_DB_URL}/clusters.json${qParam}`).catch(() => null),
-          fetch(`${ADMIN_FIREBASE_DB_URL}/cluster_data.json${qParam}`).catch(() => null)
+          fetch(`${ADMIN_FIREBASE_DB_URL}/clusters.json${qParam}`, { cache: "no-store" }),
+          fetch(`${ADMIN_FIREBASE_DB_URL}/cluster_data.json${qParam}`, { cache: "no-store" })
         ]);
-
-        const allClustersObj = (clustersRes && clustersRes.ok) ? await clustersRes.json() : null;
-        const clusterDataObj = (clusterDataRes && clusterDataRes.ok) ? await clusterDataRes.json() : null;
+        if (!clustersRes.ok && !clusterDataRes.ok) {
+          throw new Error(`Firebase HTTP error: clusters=${clustersRes.status}, cluster_data=${clusterDataRes.status}`);
+        }
+        if (!clustersRes.ok || !clusterDataRes.ok) console.warn("Partial Firebase sync:", clustersRes.status, clusterDataRes.status);
+        const allClustersObj = clustersRes.ok ? await clustersRes.json() : null;
+        const clusterDataObj = clusterDataRes.ok ? await clusterDataRes.json() : null;
+        lastCloudSyncError = (!clustersRes.ok || !clusterDataRes.ok) ? `కొంత డేటా మాత్రమే వచ్చింది (HTTP ${clustersRes.status}/${clusterDataRes.status}).` : "";
 
         cachedClustersRaw = allClustersObj && typeof allClustersObj === "object" ? allClustersObj : {};
         supplierClusterMapCache.clear();
@@ -2882,6 +2984,7 @@
         if (showToast) alert("అన్ని క్లస్టర్ల డేటా, Area Manager mappings మరియు Lands Firebase నుండి సింక్ అయ్యాయి!");
         return anyChanged;
       } catch (e) {
+        lastCloudSyncError = e?.message || "Firebase connection failed";
         console.error("Auto cloud fetch error:", e);
         return false;
       } finally {
@@ -2916,16 +3019,23 @@
     async function syncEverythingAdmin(showToast = false) {
       if (isSyncingNow) return;
       isSyncingNow = true;
+      lastCloudSyncError = "";
       const btn = document.getElementById("btnSyncNow");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
-
+      const infoEl = document.getElementById("adminSessionInfo");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Syncing..."; }
       try {
-        await autoFetchAllClustersFromCloud(false);
-        const drawerOpen = document.getElementById("wbSlidePanel")?.classList.contains("open");
-        if (drawerOpen || wbLoadedOnce) {
-          await refreshAdminKataAddon(true);
+        const fetched = await autoFetchAllClustersFromCloud(false);
+        if (lastCloudSyncError) throw new Error(lastCloudSyncError);
+        if (!fetched && !adminFarmers.length && !Object.keys(cachedClustersRaw || {}).length) {
+          throw new Error("Firebase నుంచి డేటా రాలేదు. Internet / Firebase Rules / FA upload path చెక్ చేయండి.");
         }
-        if (showToast) alert("Cluster, Area Managers, Lands & Weighbridge డేటా సింక్ పూర్తయింది!");
+        const drawerOpen = document.getElementById("wbSlidePanel")?.classList.contains("open");
+        if (drawerOpen || wbLoadedOnce) await refreshAdminKataAddon(true);
+        if (infoEl) infoEl.innerText = `${loggedInRole === "area_manager" ? "Area Manager: " + loggedInAreaManager : "Admin (" + ADMIN_ID + ")"} • Synced: ${new Date().toLocaleTimeString()} • ${adminFarmers.length} Farmers`;
+        if (showToast) alert(`సింక్ పూర్తయింది. ప్రస్తుతం ${adminFarmers.length} Farmers ఉన్నాయి.`);
+      } catch (err) {
+        console.error("Manual sync failed:", err);
+        if (showToast) alert("సింక్ కాలేదు: " + (err?.message || "Firebase connection error"));
       } finally {
         isSyncingNow = false;
         if (btn) { btn.disabled = false; btn.textContent = "🔄 Sync"; }
@@ -3389,7 +3499,8 @@
       XLSX.utils.book_append_sheet(wb, wsDetail, "Cluster_Wise_KM");
 
       const safeAreaPart = areaSel === "ALL" ? "All_AM" : areaSel.replace(/[^a-zA-Z0-9_-]/g, "_");
-      XLSX.writeFile(wb, `Cluster_Wise_KM_${safeAreaPart}_${getLocalTodayIso()}.xlsx`);
+      try { downloadAdminWorkbook(wb, `Cluster_Wise_KM_${safeAreaPart}_${getLocalTodayIso()}.xlsx`); }
+      catch (err) { console.error(err); alert("KM Excel Download కాలేదు: " + (err?.message || "Unknown error")); }
     }
 
     function renderFaKmsTabContent(entries, allKmClusters) {
@@ -3679,6 +3790,21 @@
       }
     }
 
+    function downloadAdminWorkbook(workbook, fileName) {
+      if (typeof XLSX === "undefined") throw new Error("Excel library load కాలేదు. Internet connection చెక్ చేసి మళ్లీ ప్రయత్నించండి.");
+      const bytes = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
     function exportAdminFilteredExcel() {
       if (typeof XLSX === "undefined") return;
       const { combinedRows, separateFaKmEntries } = getFilteredRecords();
@@ -3697,8 +3823,6 @@
           Owner_ID: r.ownerId,
           Farmer_Name: r.farmerName,
           Land_ID: r.landId,
-          Old_Land_ID: r.oldLandId,
-          Activity: r.activity,
           Acres: r.acres,
           Tons: r.tons,
           CC: r.cc,
@@ -3726,7 +3850,8 @@
         XLSX.utils.book_append_sheet(wb, ws2, "Cluster_Day_Month_Kms");
       }
 
-      XLSX.writeFile(wb, `Admin_Farmer_Report_${getLocalTodayIso()}.xlsx`);
+      try { downloadAdminWorkbook(wb, `Admin_Farmer_Report_${getLocalTodayIso()}.xlsx`); }
+      catch (err) { console.error(err); alert("Excel Download కాలేదు: " + (err?.message || "Unknown error")); }
     }
 
     function buildSupplierClusterMap(clustersObj) {
